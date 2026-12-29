@@ -1,0 +1,37 @@
+---
+- name: Twelve precedence cases
+  hosts: lb1
+  gather_facts: false
+  vars:
+    case_05: play vars
+    case_07: play vars
+    case_10: play vars
+    case_11: play vars
+    case_12: play vars
+  tasks:
+    - name: Run the role
+      ansible.builtin.import_role:
+        name: demo
+
+    - name: Set facts
+      ansible.builtin.set_fact:
+        case_10: set_fact
+        case_12: set_fact
+
+    - name: Print the other cases
+      ansible.builtin.debug:
+        msg:
+          case_02: "{{ case_02 }}"
+          case_03: "{{ case_03 }}"
+          case_04: "{{ case_04 }}"
+          case_05: "{{ case_05 }}"
+          case_06: "{{ case_06 }}"
+          case_08: "{{ case_08 }}"
+          case_10: "{{ case_10 }}"
+          case_11: "{{ case_11 }}"
+          case_12: "{{ case_12 }}"
+      vars:
+        case_08: task vars
+        case_10: task vars
+        case_11: task vars
+        case_12: task vars

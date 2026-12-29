@@ -1,0 +1,40 @@
+---
+- name: Verify L15
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: The scenario passes
+      ansible.builtin.command:
+        cmd: molecule test
+        chdir: "{{ playbook_dir }}/{{ work }}"
+      register: scenario
+      changed_when: false
+
+    - name: The idempotence step ran
+      ansible.builtin.assert:
+        that: "'idempotence' in scenario.stdout ~ scenario.stderr"
+
+    - name: Test the test
+      block:
+        - name: Break the role on purpose
+          ansible.builtin.command:
+            cmd: molecule converge -- -e ssh_server_password_auth=true
+            chdir: "{{ playbook_dir }}/{{ work }}"
+          changed_when: true
+
+        - name: Your test detects the fault
+          ansible.builtin.command:
+            cmd: molecule verify
+            chdir: "{{ playbook_dir }}/{{ work }}"
+          register: mutant
+          changed_when: false
+          failed_when: mutant.rc == 0
+      always:
+        - name: Repair the servers
+          ansible.builtin.command:
+            cmd: molecule converge
+            chdir: "{{ playbook_dir }}/{{ work }}"
+          changed_when: true

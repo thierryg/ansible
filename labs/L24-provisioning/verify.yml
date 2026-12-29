@@ -1,0 +1,29 @@
+---
+- name: Verify L24, the inventory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Load the inventory
+      ansible.builtin.command:
+        argv: [ansible-inventory, -i, "{{ playbook_dir }}/{{ work }}/inventory", --list]
+      register: listing
+      changed_when: false
+
+    - name: The groups come from OpenTofu
+      ansible.builtin.assert:
+        that:
+          - inv.gateway.hosts | sort == ['gateway-1', 'gateway-2', 'gateway-3']
+          - inv.database.hosts == ['database-1']
+      vars:
+        inv: "{{ listing.stdout | from_json(profile='inventory_legacy') }}"
+
+- name: Verify L24, the machines
+  hosts: web:db
+  gather_facts: false
+  tasks:
+    - name: The machine knows its role
+      ansible.builtin.command: grep -Eqx '(gateway-[123] gateway|database-1 database)' /etc/lab-role
+      changed_when: false

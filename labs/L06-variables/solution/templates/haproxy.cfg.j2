@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+defaults
+    mode http
+    timeout connect 5s
+    timeout client 30s
+    timeout server 30s
+
+{% for name, app in applications | dictsort %}
+frontend {{ name }}
+    bind *:{{ app.port }}
+    default_backend {{ name }}
+
+backend {{ name }}
+    balance {{ app.balance | default('roundrobin') }}
+{%   for host in groups[app.group] | sort %}
+    server {{ host }} {{ host }}:{{ app.backend_port }} check
+{%   endfor %}
+
+{% endfor %}

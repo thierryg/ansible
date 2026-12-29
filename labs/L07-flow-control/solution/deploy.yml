@@ -1,0 +1,32 @@
+---
+- name: Deploy a release, and return to the previous one if it is unhealthy
+  hosts: web1
+  become: true
+  gather_facts: false
+  vars:
+    release: 2.0.0
+  tasks:
+    - name: Remember the previous release
+      ansible.builtin.stat:
+        path: /opt/app/current
+      register: previous
+
+    - name: Deploy with rollback
+      block:
+        - name: Point the link to the new release
+          ansible.builtin.file:
+            src: "/opt/app/releases/{{ release }}"
+            dest: /opt/app/current
+            state: link
+        - name: The new release is healthy
+          ansible.builtin.command: /opt/app/current/health
+          changed_when: false
+      rescue:
+        - name: Point the link back to the previous release
+          ansible.builtin.file:
+            src: "{{ previous.stat.lnk_source }}"
+            dest: /opt/app/current
+            state: link
+        - name: Report the failure
+          ansible.builtin.fail:
+            msg: "{{ release }} failed at '{{ ansible_failed_task.name }}': rolled back"

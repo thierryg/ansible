@@ -1,0 +1,10 @@
+table inet lab
+delete table inet lab
+table inet lab {
+  chain input {
+    type filter hook input priority filter; policy drop;
+    iifname "lo" accept
+    ip protocol icmp accept
+    tcp dport { 80, 443 } accept
+  }
+}

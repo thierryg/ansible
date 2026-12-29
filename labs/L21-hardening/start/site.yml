@@ -1,0 +1,5 @@
+---
+- name: Harden the server
+  hosts: web1
+  become: true
+  tasks: []   # TODO

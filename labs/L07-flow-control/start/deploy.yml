@@ -1,0 +1,14 @@
+---
+- name: Deploy a release
+  hosts: web1
+  become: true
+  gather_facts: false
+  vars:
+    release: 2.0.0
+  tasks:
+    # TODO: put these tasks in a block, and add the rescue section
+    - name: Point the link to the new release
+      ansible.builtin.file:
+        src: "/opt/app/releases/{{ release }}"
+        dest: /opt/app/current
+        state: link

@@ -1,0 +1,4 @@
+---
+ansible_user: root
+ansible_ssh_transfer_method: piped
+ansible_remote_tmp: /run/ansible-tmp

@@ -1,0 +1,7 @@
+---
+- name: Print the cases that involve the role
+  ansible.builtin.debug:
+    msg:
+      case_01: "{{ case_01 }}"
+      case_07: "{{ case_07 }}"
+      case_09: "{{ case_09 }}"

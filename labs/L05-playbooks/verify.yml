@@ -1,0 +1,20 @@
+---
+- name: Verify L05
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Call the proxy several times
+      ansible.builtin.uri:
+        url: http://lb1/
+        return_content: true
+      register: answers
+      loop: "{{ range(6) | list }}"
+
+    - name: Both backends answered
+      ansible.builtin.assert:
+        that:
+          - seen | select('match', 'web1 ') | length > 0
+          - seen | select('match', 'web2 ') | length > 0
+      vars:
+        seen: "{{ answers.results | map(attribute='content') | list }}"

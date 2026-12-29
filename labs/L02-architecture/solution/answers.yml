@@ -1,0 +1,5 @@
+db1_interpreter: /usr/bin/python3.9
+template_is_rendered_on: control
+module_runs_on: managed
+lookup_reads_files_of: control
+pipelining_writes_the_payload_to_disk: false

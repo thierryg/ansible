@@ -1,0 +1,35 @@
+---
+- name: Load balancer
+  hosts: proxy
+  become: true
+  gather_facts: false
+  vars_files:
+    - applications.yml
+  tasks:
+    - name: Install HAProxy
+      ansible.builtin.package:
+        name: haproxy
+        state: present
+
+    - name: Deploy the HAProxy configuration
+      ansible.builtin.template:
+        src: haproxy.cfg.j2
+        dest: /etc/haproxy/haproxy.cfg
+        owner: root
+        group: haproxy
+        mode: "0640"
+        validate: haproxy -c -f %s
+        backup: true
+      notify: Reload HAProxy
+
+    - name: Start HAProxy
+      ansible.builtin.service:
+        name: haproxy
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload HAProxy
+      ansible.builtin.service:
+        name: haproxy
+        state: reloaded

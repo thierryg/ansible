@@ -1,0 +1,19 @@
+---
+- name: Deploy the database settings
+  hosts: web1
+  become: true
+  gather_facts: false
+  vars:
+    db_user: app_static
+    db_password: static-lab-password
+  tasks:
+    - name: Create the directory
+      ansible.builtin.file:
+        path: /etc/app
+        state: directory
+        mode: "0755"
+    - name: Deploy the settings
+      ansible.builtin.template:
+        src: db.conf.j2
+        dest: /etc/app/db.conf
+        mode: "0644"

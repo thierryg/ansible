@@ -1,0 +1,47 @@
+---
+- name: Verify L20
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+    base: /tmp/lab20/verify
+    gate: "{{ playbook_dir }}/{{ work }}/gate.sh"
+  tasks:
+    - name: Sign a new copy of the project and of the reference collection
+      ansible.builtin.shell: |
+        set -eu
+        rm -rf {{ base }} && mkdir -p {{ base }} && cp -r project {{ base }}/good
+        {{ work }}/sign.sh {{ base }}/good
+        for copy in changed added unsigned; do cp -r {{ base }}/good {{ base }}/$copy; done
+        echo '# one more line' >> {{ base }}/changed/site.yml
+        mkdir {{ base }}/added/roles/base/library && echo 'import os' > {{ base }}/added/roles/base/library/ping.py
+        rm -rf {{ base }}/unsigned/.ansible-sign
+        ansible-galaxy collection build --output-path {{ base }} ../../examples/collection/ansible_collections/acme/platform
+        tar -C {{ base }} -xzf {{ base }}/acme-platform-1.0.0.tar.gz MANIFEST.json
+        GNUPGHOME=/tmp/lab20/gnupg gpg --batch --armor --detach-sign -o {{ base }}/good.asc {{ base }}/MANIFEST.json
+        echo ' ' >> {{ base }}/MANIFEST.json
+        GNUPGHOME=/tmp/lab20/gnupg gpg --batch --armor --detach-sign -o {{ base }}/other.asc {{ base }}/MANIFEST.json
+      args:
+        chdir: "{{ playbook_dir }}"
+      changed_when: false
+
+    - name: The gate accepts what is correct
+      ansible.builtin.command:
+        argv: "{{ [gate] + item }}"
+      loop:
+        - [project, "{{ base }}/good"]
+        - [collection, "{{ base }}/acme-platform-1.0.0.tar.gz", "{{ base }}/good.asc", "{{ base }}/installed"]
+      changed_when: false
+
+    - name: The gate refuses everything else
+      ansible.builtin.command:
+        argv: "{{ [gate] + item }}"
+      loop:
+        - [project, "{{ base }}/changed"]
+        - [project, "{{ base }}/added"]
+        - [project, "{{ base }}/unsigned"]
+        - [collection, "{{ base }}/acme-platform-1.0.0.tar.gz", "{{ base }}/other.asc", "{{ base }}/refused"]
+      register: refused
+      changed_when: false
+      failed_when: refused.rc == 0

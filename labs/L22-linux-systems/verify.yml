@@ -1,0 +1,30 @@
+---
+- name: Verify L22
+  hosts: web
+  become: true
+  gather_facts: false
+  vars:
+    expected: "{{ '6.12.48' if inventory_hostname == 'web3' else '6.12.57' }}"
+  tasks:
+    - name: The running version is healthy
+      ansible.builtin.command: /usr/local/sbin/lab-health {{ expected }}
+      changed_when: false
+
+    - name: Read the default version
+      ansible.builtin.command: cat /boot/lab/default
+      register: default_version
+      changed_when: false
+
+    - name: The default version is the running one
+      ansible.builtin.assert:
+        that: default_version.stdout == expected
+
+    - name: The node is in the pool
+      ansible.builtin.command: test -e /srv/pool/{{ inventory_hostname }}
+      delegate_to: lb1
+      changed_when: false
+
+    - name: The bad version is blocked on web3
+      ansible.builtin.command: grep -qx 6.12.57 /etc/lab-blocked
+      changed_when: false
+      when: inventory_hostname == 'web3'

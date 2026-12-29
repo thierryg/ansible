@@ -1,0 +1,39 @@
+---
+- name: Verify L12
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Measure the reference, then your version
+      ansible.builtin.command:
+        argv: [ansible-playbook, -i, "{{ playbook_dir }}/inventory.yml", "{{ playbook_dir }}/{{ item }}/site.yml"]
+      environment:
+        ANSIBLE_CONFIG: "{{ playbook_dir }}/{{ item }}/ansible.cfg"
+      loop: [reference, "{{ work }}"]
+      register: runs
+      changed_when: false
+
+    - name: Compare
+      ansible.builtin.assert:
+        that: seconds[1] < 0.6 * seconds[0]
+        success_msg: "Reference: {{ seconds[0] }} s. Yours: {{ seconds[1] }} s."
+        fail_msg: "Reference: {{ seconds[0] }} s. Yours: {{ seconds[1] }} s. Less than 60% is needed."
+      vars:
+        seconds: "{{ runs.results | map(attribute='delta') | map('regex_replace', '^.*:', '') | map('float') | list }}"
+
+- name: Verify L12, the result
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Count the files
+      ansible.builtin.shell: set -o pipefail; find /tmp/lab12 -name '*.conf' | wc -l
+      args:
+        executable: /bin/bash
+      register: count
+      changed_when: false
+
+    - name: Every host has its four files
+      ansible.builtin.assert:
+        that: count.stdout | int == (24 if inventory_hostname == 'web3' else 28)

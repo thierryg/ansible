@@ -1,0 +1,5 @@
+# The same variable is set at many levels on purpose, so it cannot carry the role prefix.
+examples/precedence/site.yml var-naming[no-role-prefix] skip
+examples/precedence/roles/demo/defaults/main.yml var-naming[no-role-prefix] skip
+examples/precedence/roles/demo/tasks/main.yml var-naming[no-role-prefix] skip
+examples/precedence/roles/demo/vars/main.yml var-naming[no-role-prefix] skip

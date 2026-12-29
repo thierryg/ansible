@@ -1,0 +1,9 @@
+---
+argument_specs:
+  main:
+    short_description: Deploy the message of the day
+    options:
+      motd_message:
+        type: str
+        default: Managed by Ansible
+        description: Text of the file /etc/motd.

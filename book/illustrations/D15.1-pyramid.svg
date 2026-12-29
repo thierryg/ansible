@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 460" font-family="DejaVu Sans, sans-serif"><rect width="1100" height="460" fill="#fff"/>
+<path d="M385 20 L455 20 L506 98 L334 98 Z" fill="#a3261f"/>
+<text x="522" y="66" font-size="16" fill="#14212e"><tspan font-weight="bold">Acceptance</tspan>: real machines</text>
+<text x="1080" y="66" font-size="16" text-anchor="end" fill="#44586b">hours</text>
+<path d="M330 104 L510 104 L561 182 L279 182 Z" fill="#b97a12"/>
+<text x="577" y="150" font-size="16" fill="#14212e"><tspan font-weight="bold">Molecule</tspan>: containers, systemd</text>
+<text x="1080" y="150" font-size="16" text-anchor="end" fill="#44586b">minutes</text>
+<path d="M275 188 L565 188 L616 266 L224 266 Z" fill="#2f6da3"/>
+<text x="420" y="224" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">Unit tests</text><text x="420" y="246" font-size="13" text-anchor="middle" fill="#fff">pytest</text>
+<text x="1080" y="234" font-size="16" text-anchor="end" fill="#44586b">seconds</text>
+<path d="M220 272 L620 272 L671 350 L169 350 Z" fill="#5b8fbd"/>
+<text x="420" y="308" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">Lint</text><text x="420" y="330" font-size="13" text-anchor="middle" fill="#fff">ansible-lint, yamllint</text>
+<text x="1080" y="318" font-size="16" text-anchor="end" fill="#44586b">seconds</text>
+<path d="M165 356 L675 356 L726 434 L114 434 Z" fill="#c3daee"/>
+<text x="420" y="392" font-size="17" font-weight="bold" text-anchor="middle" fill="#14212e">Syntax</text><text x="420" y="414" font-size="13" text-anchor="middle" fill="#14212e">--syntax-check</text>
+<text x="1080" y="402" font-size="16" text-anchor="end" fill="#44586b">under a second</text>
+<text x="1080" y="450" font-size="14" text-anchor="end" fill="#44586b">time for one run</text></svg>

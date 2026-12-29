@@ -1,0 +1,10 @@
+---
+- name: SSH servers
+  hosts: web1:db1
+  tasks:
+    - name: Harden the SSH server
+      ansible.builtin.include_role:
+        name: acme.platform.ssh_server
+      vars:
+        ssh_server_allow_groups: [ansible]
+        ssh_server_max_auth_tries: 4

@@ -1,0 +1,80 @@
+---
+- name: Simulated boot loader
+  hosts: web
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the directory
+      ansible.builtin.file:
+        path: /boot/lab
+        state: directory
+        mode: "0755"
+
+    - name: The old version is the default
+      ansible.builtin.copy:
+        content: "6.12.48\n"
+        dest: /boot/lab/default
+        mode: "0644"
+
+    - name: Install the boot script and the health check
+      ansible.builtin.copy:
+        content: "{{ item.content }}"
+        dest: "/usr/local/sbin/{{ item.name }}"
+        mode: "0755"
+      loop:
+        - name: lab-bootloader
+          content: |
+            #!/bin/sh
+            set -eu
+            cp /boot/lab/default /run/lab-kernel
+            if [ -e /boot/lab/next ]; then mv /boot/lab/next /run/lab-kernel; fi
+        - name: lab-health
+          content: |
+            #!/bin/sh
+            running=$(cat /run/lab-kernel)
+            [ "$running" = "$1" ] || { echo "runs $running, not $1" >&2; exit 1; }
+            if [ "$running" = 6.12.57 ] && [ "$(hostname)" = web3 ]; then
+              echo "igc: link loss under load" >&2; exit 1
+            fi
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Install the unit
+      ansible.builtin.copy:
+        content: |
+          [Unit]
+          Description=Simulated boot loader
+          Before=ssh.service
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/usr/local/sbin/lab-bootloader
+          [Install]
+          WantedBy=multi-user.target
+        dest: /etc/systemd/system/lab-bootloader.service
+        mode: "0644"
+
+    - name: Start it now, and at each boot
+      ansible.builtin.systemd_service:
+        name: lab-bootloader
+        state: started
+        enabled: true
+        daemon_reload: true
+
+- name: Simulated load balancer
+  hosts: proxy
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the pool
+      ansible.builtin.file:
+        path: /srv/pool
+        state: directory
+        mode: "0755"
+
+    - name: The three nodes are in the pool
+      ansible.builtin.copy:
+        content: ""
+        dest: "/srv/pool/{{ item }}"
+        mode: "0644"
+      loop: "{{ groups['web'] }}"

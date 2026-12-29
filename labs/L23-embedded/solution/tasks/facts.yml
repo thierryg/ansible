@@ -1,0 +1,11 @@
+---
+- name: Read the state of the device
+  ansible.builtin.raw: >-
+    printf '{"version":"%s","active":"%s","upgrade":"%s","free_kb":%s}'
+    "$(cat /run/slot/version)" "$(fw_printenv -n active)" "$(fw_printenv -n upgrade)"
+    "$(df -k /slots | awk 'NR==2{print $4}')"
+  register: device_raw
+  changed_when: false
+- name: Turn it into a variable
+  ansible.builtin.set_fact:
+    device: "{{ device_raw.stdout | trim | from_json }}"

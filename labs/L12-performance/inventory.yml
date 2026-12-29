@@ -1,0 +1,5 @@
+farm:
+  hosts:
+    node[01:07]: {ansible_host: web1}
+    node[08:14]: {ansible_host: web2}
+    node[15:20]: {ansible_host: web3}

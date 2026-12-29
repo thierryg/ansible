@@ -1,0 +1,32 @@
+---
+- name: Verify L13
+  hosts: web1
+  become: true
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Read the environment
+      ansible.builtin.command: fw_printenv
+      register: env
+      changed_when: false
+
+    - name: The variables are correct, and the others are still there
+      ansible.builtin.assert:
+        that:
+          - "'upgrade_available=0' in env.stdout_lines"
+          - "'bootcount=0' in env.stdout_lines"
+          - "'bootdelay=2' in env.stdout_lines"
+          - "'factory_mode' not in env.stdout"
+
+    - name: Run the playbook again
+      ansible.builtin.command:
+        argv: [ansible-playbook, "{{ playbook_dir }}/{{ work }}/site.yml"]
+      register: again
+      delegate_to: localhost
+      become: false
+      changed_when: false
+
+    - name: The second run changes nothing
+      ansible.builtin.assert:
+        that: again.stdout is search('changed=0 ')

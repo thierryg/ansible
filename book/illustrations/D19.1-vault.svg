@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" font-family="DejaVu Sans, sans-serif"><rect width="1100" height="470" fill="#fff"/>
+<text x="20" y="32" font-size="18" font-weight="bold" fill="#12283d">The file</text>
+<rect x="20" y="46" width="1060" height="46" rx="6" fill="#f5f7f9" stroke="#8a99a8" stroke-width="1.6"/><text x="550.0" y="74.95" font-size="17" text-anchor="middle" fill="#14212e" font-family="DejaVu Sans Mono, monospace">$ANSIBLE_VAULT;1.2;AES256;prod</text>
+<rect x="20" y="104" width="250" height="56" rx="6" fill="#fdf0d8" stroke="#b97a12" stroke-width="1.6"/><text x="145.0" y="128.22" font-size="14" text-anchor="middle" fill="#14212e">Salt</text><text x="145.0" y="145.72" font-size="14" text-anchor="middle" fill="#14212e">32 random bytes</text>
+<rect x="280" y="104" width="250" height="56" rx="6" fill="#eee8f7" stroke="#6a4b9c" stroke-width="1.6"/><text x="405.0" y="128.22" font-size="14" text-anchor="middle" fill="#14212e">HMAC-SHA256</text><text x="405.0" y="145.72" font-size="14" text-anchor="middle" fill="#14212e">of the ciphertext</text>
+<rect x="540" y="104" width="540" height="56" rx="6" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.6"/><text x="810.0" y="128.22" font-size="14" text-anchor="middle" fill="#14212e">Ciphertext</text><text x="810.0" y="145.72" font-size="14" text-anchor="middle" fill="#14212e">AES-256-CTR, PKCS#7 padding</text>
+<text x="20" y="184" font-size="13" fill="#44586b">Written as hexadecimal text, 80 characters on each line. The header is in clear text and is not covered by the HMAC.</text>
+<text x="20" y="232" font-size="18" font-weight="bold" fill="#12283d">The keys</text>
+<rect x="20" y="250" width="230" height="66" rx="6" fill="#fbeeed" stroke="#a3261f" stroke-width="1.6"/><text x="135.0" y="288.6" font-size="16" text-anchor="middle" fill="#14212e">Vault password</text>
+<rect x="330" y="250" width="330" height="66" rx="6" fill="#ffffff" stroke="#12283d" stroke-width="1.6"/><text x="495.0" y="278.95" font-size="15" text-anchor="middle" fill="#14212e">PBKDF2-HMAC-SHA256</text><text x="495.0" y="297.7" font-size="15" text-anchor="middle" fill="#14212e">10,000 iterations, with the salt</text>
+<path d="M250 283 H322" stroke="#12283d" stroke-width="2"/><path d="M322 277 L332 283 L322 289 Z" fill="#12283d"/>
+<rect x="760" y="216" width="320" height="42" rx="6" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.6"/><text x="920.0" y="242.25" font-size="15" text-anchor="middle" fill="#14212e">Bytes 1 to 32: AES key</text>
+<rect x="760" y="266" width="320" height="42" rx="6" fill="#eee8f7" stroke="#6a4b9c" stroke-width="1.6"/><text x="920.0" y="292.25" font-size="15" text-anchor="middle" fill="#14212e">Bytes 33 to 64: HMAC key</text>
+<rect x="760" y="316" width="320" height="42" rx="6" fill="#e3f2e9" stroke="#23704a" stroke-width="1.6"/><text x="920.0" y="342.25" font-size="15" text-anchor="middle" fill="#14212e">Bytes 65 to 80: initial counter</text>
+<path d="M660 283 L752 237" stroke="#12283d" stroke-width="2"/>
+<path d="M660 283 L752 287" stroke="#12283d" stroke-width="2"/>
+<path d="M660 283 L752 337" stroke="#12283d" stroke-width="2"/>
+<rect x="20" y="390" width="1060" height="56" rx="6" fill="#fbeeed" stroke="#a3261f" stroke-width="1.6"/><text x="550.0" y="423.6" font-size="16" text-anchor="middle" fill="#14212e">Offline attack: derive 80 bytes, compute one HMAC, compare. No server can slow it down or log it.</text>
+</svg>

@@ -1,0 +1,24 @@
+---
+- name: Verify L02
+  hosts: db1
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Load the answers
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/{{ work }}/answers.yml"
+        name: answers
+
+    - name: Discover the interpreter
+      ansible.builtin.setup:
+        gather_subset: ["!all", "!min"]
+
+    - name: The answers are correct
+      ansible.builtin.assert:
+        that:
+          - answers.db1_interpreter == ansible_facts['discovered_interpreter_python']
+          - answers.template_is_rendered_on == 'control'
+          - answers.module_runs_on == 'managed'
+          - answers.lookup_reads_files_of == 'control'
+          - answers.pipelining_writes_the_payload_to_disk is false

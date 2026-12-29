@@ -1,0 +1,6 @@
+# Called by the ticket system, which sends the text of the ticket as "service".
+- hosts: all
+  become: true
+  tasks:
+    - name: Restart the requested service
+      ansible.builtin.shell: "systemctl restart {{ service }}"

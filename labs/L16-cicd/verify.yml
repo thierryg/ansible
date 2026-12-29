@@ -1,0 +1,37 @@
+---
+- name: Verify L16
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Lint, apply, and drift pass on a clean system
+      ansible.builtin.command:
+        argv: ["{{ playbook_dir }}/{{ work }}/ci.sh", "{{ item }}"]
+      loop: [lint, plan, apply, drift]
+      changed_when: false
+
+    - name: Somebody changes a server by hand
+      ansible.builtin.lineinfile:
+        path: /etc/app/app.conf
+        regexp: ^log_level
+        line: log_level = debug
+      delegate_to: web2
+      vars:
+        ansible_connection: ssh
+      become: true
+      changed_when: true
+
+    - name: The drift report detects it
+      ansible.builtin.command:
+        argv: ["{{ playbook_dir }}/{{ work }}/ci.sh", drift]
+      register: drift
+      changed_when: false
+      failed_when: drift.rc != 2
+
+    - name: One of the two CI files has a protected apply job
+      ansible.builtin.command:
+        argv: [grep, -qsE, -e, resource_group, -e, concurrency, "{{ work }}/.gitlab-ci.yml", "{{ work }}/.github/workflows/deploy.yml"]
+        chdir: "{{ playbook_dir }}"
+      changed_when: false

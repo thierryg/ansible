@@ -1,0 +1,6 @@
+---
+- name: Run the check
+  ansible.builtin.systemd_service:
+    name: fleet-check.service
+    state: started
+    daemon_reload: true

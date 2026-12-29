@@ -1,0 +1,6 @@
+isolated:
+  hosts:
+    iso1:
+  vars:
+    ansible_ssh_common_args: >-
+      -o ProxyJump=ansible@bastion

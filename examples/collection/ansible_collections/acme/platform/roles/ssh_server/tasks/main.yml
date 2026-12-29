@@ -1,0 +1,42 @@
+---
+- name: Load the variables of the platform
+  ansible.builtin.include_vars: "{{ lookup('ansible.builtin.first_found', __ssh_server_vars) }}"
+  vars:
+    __ssh_server_vars:
+      files:
+        - "{{ ansible_facts['distribution'] }}.yml"
+        - "{{ ansible_facts['os_family'] }}.yml"
+      paths: [vars]
+
+- name: OpenSSH server is installed
+  ansible.builtin.package:
+    name: "{{ __ssh_server_package }}"
+    state: present
+  become: true
+
+- name: Privilege separation directory exists
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: Deploy the hardened settings
+  ansible.builtin.template:
+    src: 10-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    owner: root
+    group: root
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
+  become: true
+  notify: Restart the SSH server
+
+- name: SSH server is enabled and running
+  ansible.builtin.service:
+    name: "{{ __ssh_server_service }}"
+    state: started
+    enabled: true
+  become: true

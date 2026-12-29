@@ -1,0 +1,23 @@
+---
+- name: Verify L23
+  hosts: edge
+  gather_facts: false
+  tasks:
+    - name: Read the devices
+      ansible.builtin.raw: cat /run/slot/version /slots/*/version; fw_printenv
+      register: state
+      changed_when: false
+
+    - name: Every device runs 2.0.0, confirmed, and never wrote 2.2.0
+      ansible.builtin.assert:
+        that:
+          - lines[0] == '2.0.0'
+          - "'upgrade=0' in lines"
+          - "'2.2.0' not in lines"
+      vars: &parsed
+        lines: "{{ state.stdout_lines | map('trim') | list }}"
+
+    - name: The first device rolled back, the others were not touched
+      ansible.builtin.assert:
+        that: ('last_result=rollback' in lines) == (inventory_hostname == 'edge1')
+      vars: *parsed

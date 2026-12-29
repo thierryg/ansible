@@ -1,0 +1,8 @@
+{
+  "name": "ansible-course-tools",
+  "private": true,
+  "description": "Mermaid CLI used by md2pdf.py",
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "^11.12.0"
+  }
+}

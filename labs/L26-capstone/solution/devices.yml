@@ -1,0 +1,13 @@
+---
+- name: Devices, one first, then the others
+  hosts: edge
+  gather_facts: false
+  serial: [1, "100%"]
+  max_fail_percentage: 0
+  tasks:
+    - name: Read the state
+      ansible.builtin.include_tasks: ../../L23-embedded/solution/tasks/facts.yml
+
+    - name: Update
+      ansible.builtin.include_tasks: ../../L23-embedded/solution/tasks/update.yml
+      when: device.version != release

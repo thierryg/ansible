@@ -1,0 +1,31 @@
+---
+- name: Test every expression of appendix B
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: [cases.yml]
+  vars:
+    users: [{name: ana, uid: 1000}, {name: bo, uid: 1001}]
+  tasks:
+    - name: Write one playbook with all the expressions
+      ansible.builtin.copy:
+        content: |
+          - hosts: localhost
+            gather_facts: false
+            vars:
+              users: {{ users | to_json }}
+            tasks:
+          {% for case in cases %}
+              - ansible.builtin.assert:
+                  that: "{{ '{{' }} (value | to_json | from_json | string) == expected {{ '}}' }}"
+                  fail_msg: "got {{ '{{' }} value {{ '}}' }}, expected {{ '{{' }} expected {{ '}}' }}"
+                vars:
+                  value: {{ ('{{ ' ~ case.expression ~ ' }}') | to_json }}
+                  expected: {{ case.result | to_json }}
+          {% endfor %}
+        dest: /tmp/filters.yml
+        mode: "0600"
+
+    - name: Run it
+      ansible.builtin.command: ansible-playbook /tmp/filters.yml
+      changed_when: false

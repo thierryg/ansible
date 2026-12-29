@@ -1,0 +1,27 @@
+---
+- name: Install two releases, the second one is broken
+  hosts: web1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the releases
+      ansible.builtin.file:
+        path: "/opt/app/releases/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [1.0.0, 2.0.0]
+
+    - name: Install the health check of each release
+      ansible.builtin.copy:
+        dest: "/opt/app/releases/{{ item.release }}/health"
+        content: "#!/bin/sh\necho 'release {{ item.release }}'\nexit {{ item.rc }}\n"
+        mode: "0755"
+      loop:
+        - {release: 1.0.0, rc: 0}
+        - {release: 2.0.0, rc: 1}
+
+    - name: Release 1.0.0 is active
+      ansible.builtin.file:
+        src: /opt/app/releases/1.0.0
+        dest: /opt/app/current
+        state: link

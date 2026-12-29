@@ -1,0 +1,26 @@
+---
+- name: Create a U-Boot environment in a file
+  hosts: web1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create an empty storage area
+      ansible.builtin.command: truncate -s 16384 /var/lib/uboot.env
+      args:
+        creates: /var/lib/uboot.env
+
+    - name: Describe it
+      ansible.builtin.copy:
+        content: "/var/lib/uboot.env 0x0 0x4000\n"
+        dest: /etc/fw_env.config
+        mode: "0644"
+
+    - name: Default values, as after an update
+      ansible.builtin.copy:
+        content: "bootdelay=2\nupgrade_available=1\nbootcount=2\nfactory_mode=1\n"
+        dest: /etc/u-boot-initial-env
+        mode: "0644"
+
+    - name: Write them
+      ansible.builtin.command: fw_setenv -f /etc/u-boot-initial-env -s /etc/u-boot-initial-env
+      changed_when: true

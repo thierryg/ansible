@@ -1,0 +1,18 @@
+---
+- name: Configure what OpenTofu created
+  hosts: gateway:database
+  become: true
+  gather_facts: false
+  tasks:
+    # On a cloud machine, also run "cloud-init status --wait" here.
+    - name: Wait for the machine
+      ansible.builtin.wait_for_connection:
+        timeout: 60
+
+    - name: Record the role
+      ansible.builtin.copy:
+        content: "{{ inventory_hostname }} {{ group_names | first }}\n"
+        dest: /etc/lab-role
+        owner: root
+        group: root
+        mode: "0644"

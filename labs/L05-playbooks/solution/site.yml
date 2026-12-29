@@ -1,0 +1,98 @@
+---
+- name: Backends, one at a time
+  hosts: web1:web2
+  become: true
+  gather_facts: false
+  serial: 1
+  max_fail_percentage: 0
+  force_handlers: true
+  vars:
+    release: 1.0.0
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx-light
+        state: present
+
+    - name: Remove the default site
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: nginx configuration changed
+
+    - name: Deploy the site
+      ansible.builtin.template:
+        src: backend.conf.j2
+        dest: /etc/nginx/conf.d/backend.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: nginx configuration changed
+
+    - name: Start nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Reload now, before the health check
+      ansible.builtin.meta: flush_handlers
+
+    - name: Wait until the server answers through its own port
+      ansible.builtin.uri:
+        url: "http://{{ inventory_hostname }}/health"
+        status_code: 200
+      register: health
+      until: health is succeeded
+      retries: 10
+      delay: 1
+      delegate_to: localhost
+      become: false
+
+  handlers:
+    - name: Validate nginx
+      ansible.builtin.command: nginx -t
+      changed_when: false
+      listen: nginx configuration changed
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      listen: nginx configuration changed
+
+- name: Reverse proxy
+  hosts: proxy
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx-light
+        state: present
+
+    - name: Remove the default site
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload the proxy
+
+    - name: Deploy the proxy configuration
+      ansible.builtin.template:
+        src: proxy.conf.j2
+        dest: /etc/nginx/conf.d/proxy.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload the proxy
+
+    - name: Start nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload the proxy
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

@@ -1,0 +1,13 @@
+---
+argument_specs:
+  main:
+    short_description: PostgreSQL with one application account
+    options:
+      database_name:
+        type: str
+        default: fleet
+        description: Name of the database and of its owner.
+      database_password:
+        type: str
+        required: true
+        description: Password of the owner.

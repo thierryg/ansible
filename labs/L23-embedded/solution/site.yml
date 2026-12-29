@@ -1,0 +1,16 @@
+---
+- name: Update the devices, one first, then the others
+  hosts: edge
+  gather_facts: false
+  serial: [1, "100%"]
+  max_fail_percentage: 0
+  vars:
+    release: 2.0.0
+    bundles: /tmp/lab23
+  tasks:
+    - name: Read the state
+      ansible.builtin.include_tasks: tasks/facts.yml
+
+    - name: Update
+      ansible.builtin.include_tasks: tasks/update.yml
+      when: device.version != release

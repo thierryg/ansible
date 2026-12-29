@@ -1,0 +1,13 @@
+*
+!README.md
+!requirements.txt
+!book
+book/orig
+book/other
+!labs
+labs/platform/.state
+!examples
+!.ansible-lint
+!tools
+tools/node_modules
+**/__pycache__

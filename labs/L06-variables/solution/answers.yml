@@ -1,0 +1,12 @@
+case_01: group_vars all
+case_02: group_vars all
+case_03: host_vars
+case_04: beta
+case_05: play vars
+case_06: host_vars
+case_07: role vars
+case_08: task vars
+case_09: role vars
+case_10: set_fact
+case_11: task vars
+case_12: extra

@@ -1,0 +1,10 @@
+---
+argument_specs:
+  main:
+    short_description: Check the gateways each minute
+    options:
+      monitoring_targets:
+        type: list
+        elements: str
+        required: true
+        description: Hosts that answer on /health.

@@ -1,0 +1,19 @@
+---
+- name: Boot the new kernel once
+  ansible.builtin.copy:
+    content: "{{ new_kernel }}\n"
+    dest: /boot/lab/next
+    mode: "0644"
+- name: Reboot
+  ansible.builtin.reboot:
+    reboot_timeout: 60
+    boot_time_command: cut -d ' ' -f 22 /proc/1/stat
+    reboot_command: systemctl reboot
+- name: The node runs the new kernel and is healthy
+  ansible.builtin.command: /usr/local/sbin/lab-health {{ new_kernel }}
+  changed_when: false
+- name: Make the new kernel the default
+  ansible.builtin.copy:
+    content: "{{ new_kernel }}\n"
+    dest: /boot/lab/default
+    mode: "0644"

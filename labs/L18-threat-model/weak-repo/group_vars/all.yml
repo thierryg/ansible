@@ -1,0 +1,3 @@
+ansible_user: deploy
+db_password: FAKE-Winter2024
+banner: "{{ lookup('ansible.builtin.file', 'banner.txt') }}"

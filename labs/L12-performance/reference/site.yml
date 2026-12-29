@@ -1,0 +1,22 @@
+---
+- name: Slow deployment
+  hosts: farm
+  vars:
+    base: "/tmp/lab12/{{ inventory_hostname }}"
+  tasks:
+    - name: Create the directory
+      ansible.builtin.file:
+        path: "{{ base }}"
+        state: directory
+        mode: "0755"
+
+    - name: Write one file for each setting
+      ansible.builtin.copy:
+        content: "{{ item }}=on\n"
+        dest: "{{ base }}/{{ item }}.conf"
+        mode: "0644"
+      loop: [alpha, beta, gamma, delta]
+
+    - name: Long job of this host
+      ansible.builtin.command: sleep 1
+      changed_when: false

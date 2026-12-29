@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+server {
+    listen 80 default_server;
+    default_type text/plain;
+    location = /health { return 200 "ok\n"; }
+    location / { return 200 "{{ inventory_hostname }} {{ release }}\n"; }
+}

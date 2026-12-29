@@ -1,0 +1,39 @@
+---
+- name: Install nginx
+  ansible.builtin.package:
+    name: nginx-light
+    state: present
+
+- name: Remove the default site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+
+- name: Deploy the site
+  ansible.builtin.template:
+    src: gateway.conf.j2
+    dest: /etc/nginx/conf.d/gateway.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload nginx
+
+- name: Start nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Reload before the health check
+  ansible.builtin.meta: flush_handlers
+
+- name: The gateway is healthy, before the next one
+  ansible.builtin.uri:
+    url: "http://{{ inventory_hostname }}/health"
+  register: gateway_health
+  until: gateway_health is succeeded
+  retries: 10
+  delay: 1
+  delegate_to: localhost
+  become: false

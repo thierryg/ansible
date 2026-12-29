@@ -1,0 +1,5 @@
+# file, env, or default
+DEFAULT_FORKS: null
+DEFAULT_TIMEOUT: null
+HOST_KEY_CHECKING: null
+ANSIBLE_PIPELINING: null

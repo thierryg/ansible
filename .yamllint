@@ -1,0 +1,15 @@
+---
+extends: default
+ignore: |
+  labs/*/start/
+  labs/L18-threat-model/weak-repo/
+  .venv/
+  node_modules/
+rules:
+  line-length: {max: 140}
+  comments: {min-spaces-from-content: 1}
+  comments-indentation: disable
+  braces: {max-spaces-inside: 1}
+  octal-values: {forbid-implicit-octal: true, forbid-explicit-octal: true}
+  document-start: disable
+  truthy: {check-keys: false}

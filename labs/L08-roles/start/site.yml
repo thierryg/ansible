@@ -1,0 +1,4 @@
+---
+- name: SSH servers
+  hosts: web1:db1
+  roles: []   # TODO: your role

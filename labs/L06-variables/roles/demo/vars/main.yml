@@ -1,0 +1,3 @@
+---
+case_07: role vars  # noqa: var-naming[no-role-prefix]
+case_09: role vars  # noqa: var-naming[no-role-prefix]

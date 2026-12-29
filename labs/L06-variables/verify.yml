@@ -1,0 +1,55 @@
+---
+- name: Verify L06, part 1
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Run the twelve cases
+      ansible.builtin.command:
+        cmd: ansible-playbook -i inventory.yml precedence.yml -e case_12=extra
+        chdir: "{{ playbook_dir }}"
+      register: run
+      changed_when: false
+
+    - name: Load the predictions
+      ansible.builtin.include_vars:
+        file: "{{ work }}/answers.yml"
+        name: answers
+
+    - name: The predictions are correct
+      ansible.builtin.assert:
+        that: run.stdout is search(pattern)
+        fail_msg: "{{ item.key }} is not '{{ item.value }}'"
+      vars:
+        pattern: "{{ item.key ~ ': ' ~ item.value ~ '[\\r\\n]' }}"
+      loop: "{{ answers | dict2items }}"
+
+- name: Verify L06, part 2
+  hosts: proxy
+  become: true
+  gather_facts: false
+  tasks:
+    - name: The configuration is valid
+      ansible.builtin.command: haproxy -c -f /etc/haproxy/haproxy.cfg
+      changed_when: false
+
+    - name: Read the configuration
+      ansible.builtin.slurp:
+        src: /etc/haproxy/haproxy.cfg
+      register: config
+
+    - name: Every application is there, in a stable order
+      ansible.builtin.assert:
+        that:
+          - content is search('(?s)frontend api.*frontend portal')
+          - content is search('balance leastconn')
+          - content is search('server web3 web3:9000 check')
+      vars:
+        content: "{{ config.content | b64decode }}"
+
+    - name: HAProxy listens
+      ansible.builtin.wait_for:
+        port: 8443
+        timeout: 5

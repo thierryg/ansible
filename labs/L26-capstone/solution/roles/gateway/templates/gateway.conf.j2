@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+server_tokens off;
+server {
+    listen 80 default_server;
+    default_type text/plain;
+    location = /health { return 200 "ok {{ gateway_release }}\n"; }
+    location / { return 404; }
+}

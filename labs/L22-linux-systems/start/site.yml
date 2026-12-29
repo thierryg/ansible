@@ -1,0 +1,15 @@
+---
+- name: Update the cluster
+  hosts: web   # TODO: one node at a time
+  become: true
+  gather_facts: false
+  vars:
+    new_kernel: 6.12.57
+    old_kernel: 6.12.48
+  tasks:
+    # TODO: this changes the default version before any test
+    - name: Install the new version
+      ansible.builtin.copy:
+        content: "{{ new_kernel }}\n"
+        dest: /boot/lab/default
+        mode: "0644"

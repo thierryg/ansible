@@ -1,0 +1,15 @@
+---
+- name: Backends
+  hosts: web1:web2
+  become: true
+  gather_facts: false
+  vars:
+    release: 1.0.0
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx-light
+        state: present
+    # TODO: configuration, service, handlers, health check, one host at a time
+
+# TODO: the proxy on lb1

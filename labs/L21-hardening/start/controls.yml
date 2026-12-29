@@ -1,0 +1,6 @@
+---
+# TODO: at least 8 controls
+- id: LNX-SSH-01
+  title: SSH refuses passwords
+  command: sshd -T
+  expect: "^passwordauthentication no$"

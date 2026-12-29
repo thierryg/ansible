@@ -1,0 +1,30 @@
+---
+- name: Block
+  vars:
+    beats_16: 16
+    beats_17: 16
+  block:
+    - name: Level 18, include_vars
+      ansible.builtin.include_vars: "{{ playbook_dir }}/include_vars.yml"
+
+    - name: Level 19, set_fact
+      ansible.builtin.set_fact:
+        beats_19: 19
+        beats_20: 19
+
+    - name: Level 21, include parameters
+      ansible.builtin.include_tasks:
+        file: read.yml
+      vars:
+        beats_21: 21
+        beats_22: 21
+
+    - name: Compare each level with the one below
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.vars', 'beats_%02d' % item) | int == item
+        fail_msg: "Level {{ item }}: the value comes from level {{ lookup('ansible.builtin.vars', 'beats_%02d' % item) }}"
+        quiet: true
+      loop: "{{ range(3, 21) | list + [22] }}"
+      vars:
+        beats_17: 17
+        beats_18: 17

@@ -1,0 +1,2 @@
+- name: Install the agent
+  ansible.builtin.shell: curl -k https://downloads.example.com/agent.sh | sh

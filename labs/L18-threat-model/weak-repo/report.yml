@@ -1,0 +1,5 @@
+- hosts: localhost
+  tasks:
+    - name: Version of the repository
+      ansible.builtin.debug:
+        msg: "{{ lookup('ansible.builtin.pipe', 'git -C ' ~ repo_path ~ ' describe') }}"

@@ -1,0 +1,77 @@
+---
+- name: PostgreSQL
+  hosts: db1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the cluster
+      ansible.builtin.command: postgresql-setup --initdb
+      args:
+        creates: /var/lib/pgsql/data/PG_VERSION
+
+    - name: Listen on the lab network
+      ansible.builtin.lineinfile:
+        path: /var/lib/pgsql/data/postgresql.conf
+        regexp: "^{{ item.key }} ="
+        line: "{{ item.key }} = '{{ item.value }}'"
+      loop:
+        - {key: listen_addresses, value: "*"}
+        - {key: password_encryption, value: scram-sha-256}
+
+    - name: Accept passwords from the lab network
+      ansible.builtin.lineinfile:
+        path: /var/lib/pgsql/data/pg_hba.conf
+        line: host all all samenet scram-sha-256
+        insertbefore: ^host
+
+    - name: Start PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+
+    - name: Create the database, a static account, and the account of OpenBao
+      ansible.builtin.command:
+        cmd: psql -v ON_ERROR_STOP=1
+        stdin: |
+          CREATE DATABASE app;
+          CREATE ROLE app_static LOGIN PASSWORD 'static-lab-password';
+          CREATE ROLE bao LOGIN CREATEROLE PASSWORD 'bao-lab-password';
+      become: true
+      become_user: postgres
+      changed_when: true
+
+- name: OpenBao
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  module_defaults:
+    ansible.builtin.uri:
+      method: POST
+      headers: {X-Vault-Token: lab-root-token}
+      body_format: json
+      status_code: [200, 204]
+  tasks:
+    - name: Enable the database engine
+      ansible.builtin.uri:
+        url: http://bao:8200/v1/sys/mounts/database
+        body: {type: database}
+
+    - name: Connect it to PostgreSQL
+      ansible.builtin.uri:
+        url: http://bao:8200/v1/database/config/app
+        body:
+          plugin_name: postgresql-database-plugin
+          connection_url: postgresql://{{ '{{username}}:{{password}}' }}@db1:5432/app?sslmode=disable
+          username: bao
+          password: bao-lab-password
+          allowed_roles: app
+
+    - name: Define the accounts that it creates
+      ansible.builtin.uri:
+        url: http://bao:8200/v1/database/roles/app
+        body:
+          db_name: app
+          default_ttl: 1h
+          max_ttl: 24h
+          creation_statements:
+            - CREATE ROLE "{{ '{{name}}' }}" LOGIN PASSWORD '{{ '{{password}}' }}' VALID UNTIL '{{ '{{expiration}}' }}';

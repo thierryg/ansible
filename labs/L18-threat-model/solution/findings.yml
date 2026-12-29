@@ -1,0 +1,15 @@
+files:
+  F01: ansible.cfg
+  F02: group_vars/all.yml
+  F03: restart.yml
+  F04: report.yml
+  F05: roles/monitoring/tasks/main.yml
+  F06: .github/workflows/plan.yml
+  F07: requirements.yml
+  F08: database.yml
+  F09: bootstrap.yml
+  F10: migrate.yml
+# F06: anyone who can open a pull request gets the vault password and code execution on the runner.
+# F03: the text of a ticket runs as root on every host.
+# F05: the server that hosts the script, or anyone on the path (-k), runs code as the automation account.
+first: [F03, F05, F06]

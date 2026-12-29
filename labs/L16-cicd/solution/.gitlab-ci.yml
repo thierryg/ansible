@@ -1,0 +1,52 @@
+---
+stages: [check, plan, apply, drift]
+
+.ansible:
+  # Pin the digest of your execution environment (module M17).
+  image: registry.example.com/automation/ee:1.0.0
+  variables:
+    CI_OUTPUT_DIR: $CI_PROJECT_DIR/out
+  artifacts:
+    paths: [out/]
+    expire_in: 1 week
+    access: developer
+
+lint:
+  stage: check
+  extends: .ansible
+  script:
+    - ./ci.sh lint
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"
+
+plan:
+  stage: plan
+  extends: .ansible
+  script:
+    - ./ci.sh plan
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"
+
+apply:
+  stage: apply
+  extends: .ansible
+  script:
+    - ./ci.sh apply
+  environment:
+    name: production
+  resource_group: production
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+
+drift:
+  stage: drift
+  extends: .ansible
+  script:
+    - ./ci.sh drift
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"

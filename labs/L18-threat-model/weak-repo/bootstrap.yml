@@ -1,0 +1,8 @@
+- hosts: all
+  become: true
+  tasks:
+    - name: Automation account
+      ansible.builtin.copy:
+        content: "deploy ALL=(ALL) NOPASSWD: ALL\n"
+        dest: /etc/sudoers.d/deploy
+        mode: "0440"

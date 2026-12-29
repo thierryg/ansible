@@ -1,0 +1,21 @@
+---
+- name: Application settings
+  hosts: web1:web2
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the directory
+      ansible.builtin.file:
+        path: /etc/app
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Deploy the settings
+      ansible.builtin.template:
+        src: app.conf.j2
+        dest: /etc/app/app.conf
+        owner: root
+        group: root
+        mode: "0644"

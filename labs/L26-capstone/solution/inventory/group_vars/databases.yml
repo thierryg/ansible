@@ -1,0 +1,5 @@
+---
+# Generated on the control node at the first run: never in Git. In production, use L19 instead.
+database_password: >-
+  {{ lookup('ansible.builtin.password', '/tmp/lab26/db-password', length=32, chars=['ascii_letters', 'digits'])
+     | ansible.builtin.register_secret }}

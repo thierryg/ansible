@@ -1,0 +1,8 @@
+---
+- name: Load balancer
+  hosts: proxy
+  become: true
+  gather_facts: false
+  vars_files:
+    - applications.yml
+  tasks: []   # TODO

@@ -1,0 +1,27 @@
+---
+- name: Verify L18
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Load the findings
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/{{ item }}/findings.yml"
+        name: "{{ item }}_findings"
+      loop: ["{{ work }}", solution]
+
+    - name: Each finding is in the correct file
+      ansible.builtin.assert:
+        that: yours.files[item.key] == item.value
+        fail_msg: "{{ item.key }}: look again. It is not in '{{ yours.files[item.key] }}'."
+        quiet: true
+      vars:
+        yours: "{{ lookup('ansible.builtin.vars', work ~ '_findings') }}"
+      loop: "{{ solution_findings.files | dict2items }}"
+
+    - name: The three priorities are correct
+      ansible.builtin.assert:
+        that: lookup('ansible.builtin.vars', work ~ '_findings').first | sort == solution_findings.first
+        fail_msg: Which three let a person outside the team run code on all the hosts?

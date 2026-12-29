@@ -1,0 +1,14 @@
+---
+- name: Verify the behavior of the server
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: The server refuses passwords
+      ansible.builtin.command:
+        argv: [ssh, -o, PreferredAuthentications=password, -o, BatchMode=yes, -o, "UserKnownHostsFile=/lab/ssh/known_hosts",
+               "ansible@{{ inventory_hostname }}", "true"]
+      delegate_to: localhost
+      become: false
+      register: login
+      changed_when: false
+      failed_when: login.stderr is not search('Permission denied \((?!.*password).*\)')

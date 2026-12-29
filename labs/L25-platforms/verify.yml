@@ -1,0 +1,102 @@
+---
+- name: Verify L25
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+    audit: /tmp/lab25-audit.log
+  module_defaults:
+    ansible.builtin.uri:
+      url: http://localhost:5000/
+      method: POST
+      body_format: json
+      headers: {Authorization: Bearer lab-webhook-token}
+  tasks:
+    - name: Remove the audit log of an earlier run
+      ansible.builtin.file:
+        path: "{{ audit }}"
+        state: absent
+
+    - name: Stop nginx on two hosts
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+      delegate_to: "{{ item }}"
+      vars: {ansible_connection: ssh}
+      become: true
+      loop: [web1, web2]
+
+    - name: Test the rulebook
+      block:
+        - name: Start the rulebook
+          ansible.builtin.shell: |
+            exec timeout 120 ansible-rulebook --rulebook rulebook.yml -i ../../inventory.yml --vars vars.yml > /tmp/lab25-rulebook.log 2>&1
+          args:
+            chdir: "{{ playbook_dir }}/{{ work }}"
+          async: 130
+          poll: 0
+          changed_when: false
+
+        - name: Wait for the webhook
+          ansible.builtin.wait_for:
+            port: 5000
+            timeout: 40
+
+        - name: An event without the token is refused
+          ansible.builtin.uri:
+            headers: {}
+            body: {alert: service_down, service: nginx, host: web2}
+            status_code: 401
+
+        - name: Send the alert for an unknown host, then for web1
+          ansible.builtin.uri:
+            body: {alert: service_down, service: nginx, host: "{{ item }}"}
+          loop: [db1, web1]
+
+        - name: Nginx is back on web1
+          ansible.builtin.uri:
+            url: http://web1/
+            method: GET
+          register: site
+          until: site is succeeded
+          retries: 25
+          delay: 1
+
+        - name: Wait for the audit record
+          ansible.builtin.wait_for:
+            path: "{{ audit }}"
+            search_regex: web1
+            timeout: 15
+
+        - name: Stop nginx again
+          ansible.builtin.service:
+            name: nginx
+            state: stopped
+          delegate_to: web1
+          vars: {ansible_connection: ssh}
+          become: true
+
+        - name: Send the same alert again
+          ansible.builtin.uri:
+            body: {alert: service_down, service: nginx, host: web1}
+
+        - name: Leave enough time for a repair
+          ansible.builtin.pause:
+            seconds: 8
+
+        - name: Read the audit log
+          ansible.builtin.slurp:
+            src: "{{ audit }}"
+          register: records
+
+        - name: There was one repair only, on web1
+          ansible.builtin.assert:
+            that:
+              - (records.content | b64decode).splitlines() | length == 1
+              - (records.content | b64decode | from_json).host == 'web1'
+      always:
+        - name: Stop the rulebook
+          ansible.builtin.command: pkill -f ansible-rulebook
+          changed_when: true
+          failed_when: false

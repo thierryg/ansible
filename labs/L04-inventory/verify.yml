@@ -1,0 +1,26 @@
+---
+- name: Verify L04
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Load the inventory
+      ansible.builtin.command:
+        argv: [ansible-inventory, -i, "{{ playbook_dir }}/{{ work }}/inventory", --list]
+      register: listing
+      changed_when: false
+
+    - name: The groups are correct, and no connection variable came from the CMDB
+      ansible.builtin.assert:
+        that:
+          - inv.web.hosts | sort == ['web1', 'web2', 'web3']
+          - inv.site_paris.hosts | sort == ['db1', 'web1']
+          - inv.site_lyon.hosts | sort == ['web2', 'web3']
+          - inv.crit_low.hosts == ['web3']
+          - inv.canary.hosts == ['web1']
+          - inv._meta.hostvars.web2.environment_name == 'production'
+          - "'ansible_ssh_common_args' not in listing.stdout"
+      vars:
+        inv: "{{ listing.stdout | from_json(profile='inventory_legacy') }}"

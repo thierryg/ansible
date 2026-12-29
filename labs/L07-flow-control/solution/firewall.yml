@@ -1,0 +1,63 @@
+---
+- name: Change the firewall with commit-confirm
+  hosts: web1
+  become: true
+  gather_facts: false
+  vars:
+    ruleset: good.nft
+    confirm_timeout: 20
+  tasks:
+    - name: Send the new ruleset
+      ansible.builtin.copy:
+        src: "{{ ruleset }}"
+        dest: /etc/nftables.new
+        owner: root
+        group: root
+        mode: "0600"
+        validate: nft -c -f %s
+
+    - name: Save the current table, as a file that replaces it
+      ansible.builtin.shell: |
+        set -eu
+        umask 077
+        printf 'table inet lab\ndelete table inet lab\n' > /etc/nftables.saved
+        if nft list table inet lab >/dev/null 2>&1; then nft list table inet lab >> /etc/nftables.saved; fi
+      changed_when: true
+
+    - name: Stop a rollback timer left by an earlier run
+      ansible.builtin.command: systemctl stop nft-rollback.timer  # noqa: command-instead-of-module
+      register: old_timer
+      changed_when: old_timer.rc == 0
+      failed_when: old_timer.rc not in [0, 5]
+
+    - name: Arm the rollback on the target
+      ansible.builtin.command:
+        argv:
+          - systemd-run
+          - --unit=nft-rollback
+          - "--on-active={{ confirm_timeout }}s"
+          - --timer-property=AccuracySec=1s
+          - /usr/sbin/nft
+          - --file=/etc/nftables.saved
+      changed_when: true
+    - name: Load the new ruleset
+      ansible.builtin.command: nft -f /etc/nftables.new
+      changed_when: true
+    - name: Drop the current SSH connection
+      ansible.builtin.meta: reset_connection
+    - name: A new connection works
+      ansible.builtin.wait_for_connection:
+        timeout: 15
+    - name: Cancel the rollback
+      ansible.builtin.systemd_service:
+        name: nft-rollback.timer
+        state: stopped
+
+    - name: Make the ruleset persistent
+      ansible.builtin.copy:
+        src: /etc/nftables.new
+        dest: /etc/nftables.conf
+        remote_src: true
+        owner: root
+        group: root
+        mode: "0600"

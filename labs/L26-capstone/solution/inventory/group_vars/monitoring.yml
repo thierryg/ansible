@@ -1,0 +1,2 @@
+---
+monitoring_targets: "{{ groups['gateways'] | sort }}"

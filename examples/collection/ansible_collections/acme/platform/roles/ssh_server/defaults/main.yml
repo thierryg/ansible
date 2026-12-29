@@ -1,0 +1,5 @@
+---
+ssh_server_port: 22
+ssh_server_allow_groups: []
+ssh_server_password_auth: false
+ssh_server_max_auth_tries: 3

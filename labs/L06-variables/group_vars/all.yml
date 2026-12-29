@@ -1,0 +1,6 @@
+case_01: group_vars all
+case_02: group_vars all
+case_05: group_vars all
+case_06: group_vars all
+case_07: group_vars all
+case_08: group_vars all

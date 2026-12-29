@@ -1,0 +1,66 @@
+---
+- name: Verify L19
+  hosts: web1
+  become: true
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Deploy with the highest useful verbosity
+      ansible.builtin.command:
+        argv: [ansible-playbook, -vvv, --diff, "{{ playbook_dir }}/{{ work }}/site.yml"]
+      delegate_to: localhost
+      become: false
+      register: run
+      changed_when: false
+      no_log: true
+
+    - name: Read the deployed file
+      ansible.builtin.slurp:
+        src: /etc/app/db.conf
+      register: file
+      no_log: true
+
+    - name: Read its mode
+      ansible.builtin.stat:
+        path: /etc/app/db.conf
+      register: file_stat
+
+    - name: Extract the account
+      ansible.builtin.set_fact:
+        db_user: "{{ file.content | b64decode | regex_search('user = (.+)', '\\1') | first }}"
+        db_password: "{{ file.content | b64decode | regex_search('password = (.+)', '\\1') | first }}"
+      no_log: true
+
+    - name: The account is dynamic, and its password is not in the output
+      ansible.builtin.assert:
+        that:
+          - db_user is match('v-')
+          - file_stat.stat.mode == '0600'
+          - not password_in_output
+      vars:
+        password_in_output: "{{ db_password in run.stdout ~ run.stderr }}"
+
+    - name: The account works
+      ansible.builtin.command: psql -h db1 -U {{ db_user }} -d app -c 'select 1'
+      environment: &login
+        PGPASSWORD: "{{ db_password }}"
+      delegate_to: db1
+      changed_when: false
+
+    - name: Revoke all the accounts of the application
+      ansible.builtin.uri:
+        url: http://bao:8200/v1/sys/leases/revoke-prefix/database/creds/app
+        method: PUT
+        headers: {X-Vault-Token: lab-root-token}
+        status_code: 204
+      delegate_to: localhost
+      become: false
+
+    - name: The account does not work any more
+      ansible.builtin.command: psql -h db1 -U {{ db_user }} -d app -c 'select 1'
+      environment: *login
+      delegate_to: db1
+      register: revoked
+      changed_when: false
+      failed_when: revoked.rc == 0

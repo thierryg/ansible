@@ -1,0 +1,22 @@
+---
+- name: One test for each level of the precedence list
+  hosts: node
+  gather_facts: false
+  vars:
+    beats_12: 12
+    beats_13: 12
+  vars_prompt:
+    - name: beats_13
+      prompt: Level 13
+      default: "13"
+      private: false
+    - name: beats_14
+      prompt: Level 13
+      default: "13"
+      private: false
+  vars_files:
+    - vars_files.yml
+  roles:
+    - role: demo
+      beats_20: 20
+      beats_21: 20

@@ -1,0 +1,25 @@
+---
+argument_specs:
+  main:
+    short_description: Install and harden the OpenSSH server
+    options:
+      ssh_server_port:
+        description: TCP port of the server.
+        type: int
+        default: 22
+      ssh_server_allow_groups:
+        description: Groups that may log in. An empty list allows every group.
+        type: list
+        elements: str
+        default: []
+      ssh_server_password_auth:
+        description: Accept passwords. Keep it off when every user has a key or a certificate.
+        type: bool
+        default: false
+      ssh_server_max_auth_tries:
+        description: Failed attempts before the server closes the connection.
+        type: int
+        default: 3
+  audit:
+    short_description: Report the effective settings, and change nothing
+    options: {}

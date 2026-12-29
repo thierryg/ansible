@@ -1,0 +1,41 @@
+---
+- name: Verify L03
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Read the effective configuration in the environment of the lab
+      ansible.builtin.shell: . ./environment.sh && ansible-config dump --format json
+      args:
+        chdir: "{{ playbook_dir }}"
+      register: dump
+      changed_when: false
+
+    - name: Load the answers
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/{{ work }}/answers.yml"
+        name: answers
+
+    - name: Each source is correct
+      ansible.builtin.assert:
+        that: answers[item.name] == expected
+        fail_msg: "{{ item.name }}: the source is not '{{ answers[item.name] }}'"
+      vars:
+        expected: "{{ 'default' if item.origin == 'default' else ('env' if item.origin.startswith('env') else 'file') }}"
+      loop: "{{ dump.stdout | from_json | selectattr('name', 'defined') | selectattr('name', 'in', answers) }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Every Python package has an exact version
+      ansible.builtin.assert:
+        that: item is match('^[a-z0-9-]+==[0-9.]+$')
+      loop: "{{ lookup('ansible.builtin.file', work ~ '/requirements.txt').splitlines() }}"
+
+    - name: Every collection has an exact version
+      ansible.builtin.assert:
+        that: item.version | default('') is match('^[0-9]+\.[0-9]+\.[0-9]+$')
+      loop: "{{ (lookup('ansible.builtin.file', work ~ '/requirements.yml') | from_yaml).collections }}"
+      loop_control:
+        label: "{{ item.name }}"

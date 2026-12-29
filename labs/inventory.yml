@@ -1,0 +1,28 @@
+# Hosts of the lab platform. Names resolve through the container network.
+all:
+  children:
+    linux:
+      children:
+        web:
+          hosts:
+            web1:
+            web2:
+            web3:
+        proxy:
+          hosts:
+            lb1:
+        db:
+          hosts:
+            db1:
+        bastions:
+          hosts:
+            bastion:
+    edge:
+      hosts:
+        edge1:
+        edge2:
+        edge3:
+      vars:
+        ansible_user: root
+        # Dropbear has no SFTP server.
+        ansible_ssh_transfer_method: piped

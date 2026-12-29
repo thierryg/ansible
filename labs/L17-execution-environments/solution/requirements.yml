@@ -1,0 +1,9 @@
+---
+# From Git tags: the build does not depend on the availability of Galaxy.
+collections:
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: 2.2.2
+  - name: https://github.com/ansible-collections/community.postgresql.git
+    type: git
+    version: 5.1.5

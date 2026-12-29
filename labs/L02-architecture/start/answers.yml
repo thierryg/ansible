@@ -1,0 +1,6 @@
+# Replace each null with your answer.
+db1_interpreter: null                    # path of the Python interpreter that Ansible uses on db1
+template_is_rendered_on: null            # control or managed
+module_runs_on: null                     # control or managed
+lookup_reads_files_of: null              # control or managed
+pipelining_writes_the_payload_to_disk: null   # true or false

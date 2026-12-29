@@ -1,0 +1,6 @@
+---
+- name: Accept certificates only
+  hosts: isolated
+  become: true
+  gather_facts: false
+  tasks: []   # TODO

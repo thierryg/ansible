@@ -1,0 +1,46 @@
+---
+name: deploy
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 2 * * *"
+
+permissions:
+  contents: read
+
+# In a real repository, pin each action to a full commit SHA.
+jobs:
+  plan:
+    if: github.event_name != 'schedule'
+    runs-on: [self-hosted, automation]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: ./ci.sh lint
+      - run: ./ci.sh plan
+
+  apply:
+    needs: plan
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, automation]
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: ./ci.sh apply
+
+  drift:
+    if: github.event_name == 'schedule'
+    runs-on: [self-hosted, automation]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: ./ci.sh drift

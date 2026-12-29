@@ -1,0 +1,73 @@
+---
+- name: Verify L26, the project
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+    project: "{{ playbook_dir }}/{{ work }}"
+  environment:
+    ANSIBLE_CONFIG: "{{ project }}/ansible.cfg"
+  tasks:
+    - name: The project passes the production profile
+      ansible.builtin.command:
+        cmd: ansible-lint --offline --profile production site.yml
+        chdir: "{{ project }}"
+      changed_when: false
+
+    - name: Run the project again
+      ansible.builtin.command:
+        cmd: ansible-playbook site.yml
+        chdir: "{{ project }}"
+      register: second
+      changed_when: false
+
+    - name: Nothing changes, on the seven hosts
+      ansible.builtin.assert:
+        that:
+          - second.stdout | regex_findall('changed=0 ') | length == 7
+          - second.stdout is not search('changed=[1-9]')
+
+    - name: The database password is not in the project
+      ansible.builtin.shell: >-
+        ! grep -rqF "$(cat /tmp/lab26/db-password)" .
+      args:
+        chdir: "{{ project }}"
+      changed_when: false
+
+    - name: Both gateways are healthy
+      ansible.builtin.uri:
+        url: "http://{{ item }}/health"
+      loop: [web1, web2]
+
+- name: Verify L26, the servers
+  hosts: web1:web2:db1:lb1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the effective SSH settings
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: sshd
+      changed_when: false
+
+    - name: SSH is hardened
+      ansible.builtin.assert:
+        that:
+          - "'passwordauthentication no' in sshd.stdout_lines"
+          - "'permitrootlogin no' in sshd.stdout_lines"
+
+- name: Verify L26, monitoring
+  hosts: lb1
+  gather_facts: false
+  tasks:
+    - name: Read the status
+      ansible.builtin.slurp:
+        src: /var/lib/fleet/status.json
+      register: status
+
+    - name: Both gateways are up
+      ansible.builtin.assert:
+        that: (status.content | b64decode | from_json).values() | unique == ['up']
+
+- name: Verify L26, the devices
+  ansible.builtin.import_playbook: ../L23-embedded/verify.yml

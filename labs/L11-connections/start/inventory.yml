@@ -1,0 +1,4 @@
+isolated:
+  hosts:
+    iso1:
+  # TODO: go through the bastion

@@ -1,0 +1,30 @@
+---
+- name: Install a service with no protection
+  hosts: web1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Create the content
+      ansible.builtin.copy:
+        content: "ok\n"
+        dest: /srv/health
+        mode: "0644"
+
+    - name: Install the unit
+      ansible.builtin.copy:
+        content: |
+          [Unit]
+          Description=Lab application
+          [Service]
+          ExecStart=/usr/bin/python3 -m http.server 8080 --directory /srv
+          [Install]
+          WantedBy=multi-user.target
+        dest: /etc/systemd/system/lab-app.service
+        mode: "0644"
+
+    - name: Start it
+      ansible.builtin.systemd_service:
+        name: lab-app
+        state: started
+        enabled: true
+        daemon_reload: true

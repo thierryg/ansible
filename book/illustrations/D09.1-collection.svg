@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 490" font-family="DejaVu Sans, sans-serif">
+<rect width="1100" height="490" fill="#fff"/>
+<rect x="30" y="12" width="520" height="29" rx="4" fill="#f5f7f9" stroke="#8a99a8" stroke-width="1.5"/><text x="42" y="32" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">acme/platform/</text><text x="580" y="32" font-size="15" fill="#44586b"></text>
+<path d="M50 42 V63 H76" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="80" y="48" width="470" height="29" rx="4" fill="#f5f7f9" stroke="#8a99a8" stroke-width="1.5"/><text x="92" y="68" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">galaxy.yml</text><text x="580" y="68" font-size="15" fill="#44586b">name, version, dependencies</text>
+<path d="M50 78 V99 H76" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="80" y="84" width="470" height="29" rx="4" fill="#f5f7f9" stroke="#8a99a8" stroke-width="1.5"/><text x="92" y="104" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">meta/runtime.yml</text><text x="580" y="104" font-size="15" fill="#44586b">supported versions, redirects, action groups</text>
+<path d="M50 114 V135 H76" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="80" y="120" width="470" height="29" rx="4" fill="#f5f7f9" stroke="#8a99a8" stroke-width="1.5"/><text x="92" y="140" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">plugins/</text><text x="580" y="140" font-size="15" fill="#44586b"></text>
+<path d="M100 150 V171 H126" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="130" y="156" width="420" height="29" rx="4" fill="#fdf0d8" stroke="#b97a12" stroke-width="1.5"/><text x="142" y="176" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">modules/</text><text x="580" y="176" font-size="15" fill="#44586b">runs on the managed node</text>
+<path d="M100 186 V207 H126" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="130" y="192" width="420" height="29" rx="4" fill="#fdf0d8" stroke="#b97a12" stroke-width="1.5"/><text x="142" y="212" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">module_utils/</text><text x="580" y="212" font-size="15" fill="#44586b">shared code, sent with the module</text>
+<path d="M100 222 V243 H126" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="130" y="228" width="420" height="29" rx="4" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.5"/><text x="142" y="248" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">action/  callback/  filter/  lookup/</text><text x="580" y="248" font-size="15" fill="#44586b">runs on the control node</text>
+<path d="M100 258 V279 H126" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="130" y="264" width="420" height="29" rx="4" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.5"/><text x="142" y="284" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">inventory/  connection/</text><text x="580" y="284" font-size="15" fill="#44586b">runs on the control node</text>
+<path d="M50 294 V315 H76" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="80" y="300" width="470" height="29" rx="4" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.5"/><text x="92" y="320" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">roles/</text><text x="580" y="320" font-size="15" fill="#44586b">tasks are read on the control node</text>
+<path d="M50 330 V351 H76" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="80" y="336" width="470" height="29" rx="4" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.5"/><text x="92" y="356" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">playbooks/</text><text x="580" y="356" font-size="15" fill="#44586b">called as acme.platform.name</text>
+<path d="M50 366 V387 H76" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="80" y="372" width="470" height="29" rx="4" fill="#f5f7f9" stroke="#8a99a8" stroke-width="1.5"/><text x="92" y="392" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">tests/</text><text x="580" y="392" font-size="15" fill="#44586b">unit, integration, sanity ignore files</text>
+<path d="M50 402 V423 H76" fill="none" stroke="#8a99a8" stroke-width="1.5"/>
+<rect x="80" y="408" width="470" height="29" rx="4" fill="#f5f7f9" stroke="#8a99a8" stroke-width="1.5"/><text x="92" y="428" font-size="15" font-family="DejaVu Sans Mono, monospace" fill="#14212e">changelogs/fragments/</text><text x="580" y="428" font-size="15" fill="#44586b">one file for each change</text>
+<g font-size="14" fill="#14212e"><rect x="30" y="456" width="20" height="16" fill="#e4eef8" stroke="#1d4f7c"/><text x="58" y="469">control node</text><rect x="190" y="456" width="20" height="16" fill="#fdf0d8" stroke="#b97a12"/><text x="218" y="469">managed node</text></g></svg>

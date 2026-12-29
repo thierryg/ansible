@@ -1,0 +1,41 @@
+---
+# The host of the event is untrusted: it is compared, and never used as a pattern or in a command.
+- name: Repair
+  hosts: web
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Keep only the host of the event
+      ansible.builtin.meta: end_host
+      when: ansible_eda.event.payload.host != inventory_hostname
+
+    - name: Collect the state before the repair
+      ansible.builtin.command: journalctl -u nginx -n 5 --no-pager
+      register: journal
+      changed_when: false
+
+    - name: Restart the service
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+    - name: The service answers
+      ansible.builtin.uri:
+        url: "http://{{ inventory_hostname }}/"
+      delegate_to: localhost
+      become: false
+
+    - name: Write the audit record
+      ansible.builtin.lineinfile:
+        path: /tmp/lab25-audit.log
+        line: "{{ record | to_json }}"
+        create: true
+        mode: "0600"
+      delegate_to: localhost
+      become: false
+      vars:
+        record:
+          date: "{{ now(utc=true).isoformat() }}"
+          host: "{{ inventory_hostname }}"
+          service: nginx
+          before: "{{ journal.stdout_lines[-1:] }}"

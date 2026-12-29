@@ -1,0 +1,33 @@
+---
+- name: Verify L07
+  hosts: web1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Drop old connections
+      ansible.builtin.meta: reset_connection
+
+    - name: Read the active table
+      ansible.builtin.command: nft list table inet lab
+      register: table
+      changed_when: false
+
+    - name: Read the active release
+      ansible.builtin.command: /opt/app/current/health
+      changed_when: false
+
+    - name: The default policy is drop, and SSH is open
+      ansible.builtin.assert:
+        that:
+          - "'policy drop' in table.stdout"
+          - table.stdout is search('tcp dport \{ 22, 80 \} accept')
+
+    - name: No rollback is still armed
+      ansible.builtin.command: systemctl is-active nft-rollback.timer  # noqa: command-instead-of-module
+      register: timer
+      changed_when: false
+      failed_when: timer.rc == 0
+
+    - name: The persistent file is the active one
+      ansible.builtin.command: nft -c -f /etc/nftables.conf
+      changed_when: false

@@ -1,0 +1,5 @@
+---
+- name: Include parameters beat role parameters
+  ansible.builtin.assert:
+    that: beats_21 | int == 21
+    fail_msg: "Level 21: the value comes from level {{ beats_21 }}"

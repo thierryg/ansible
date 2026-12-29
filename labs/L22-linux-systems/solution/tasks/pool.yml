@@ -1,0 +1,15 @@
+---
+- name: Put the node in the pool
+  ansible.builtin.copy:
+    content: ""
+    dest: "/srv/pool/{{ inventory_hostname }}"
+    mode: "0644"
+  delegate_to: lb1
+  when: pool_state == 'in'
+
+- name: Remove the node from the pool
+  ansible.builtin.file:
+    path: "/srv/pool/{{ inventory_hostname }}"
+    state: absent
+  delegate_to: lb1
+  when: pool_state == 'out'

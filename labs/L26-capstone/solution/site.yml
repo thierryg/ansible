@@ -1,0 +1,33 @@
+---
+- name: Every server
+  hosts: servers
+  tasks:
+    - name: Harden SSH
+      ansible.builtin.include_role:
+        name: acme.platform.ssh_server
+
+- name: Gateways, one at a time
+  hosts: gateways
+  become: true
+  gather_facts: false
+  serial: 1
+  max_fail_percentage: 0
+  roles:
+    - role: gateway
+
+- name: Database
+  hosts: databases
+  become: true
+  gather_facts: false
+  roles:
+    - role: database
+
+- name: Monitoring
+  hosts: monitoring
+  become: true
+  gather_facts: false
+  roles:
+    - role: monitoring
+
+- name: Devices
+  ansible.builtin.import_playbook: devices.yml

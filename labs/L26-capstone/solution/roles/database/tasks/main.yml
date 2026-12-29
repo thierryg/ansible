@@ -1,0 +1,35 @@
+---
+- name: Create the cluster
+  ansible.builtin.command: postgresql-setup --initdb
+  args:
+    creates: /var/lib/pgsql/data/PG_VERSION
+
+- name: Store new passwords with SCRAM
+  ansible.builtin.lineinfile:
+    path: /var/lib/pgsql/data/postgresql.conf
+    regexp: ^password_encryption =
+    line: password_encryption = 'scram-sha-256'
+  notify: Restart PostgreSQL
+
+- name: Start PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Reload before the account is created
+  ansible.builtin.meta: flush_handlers
+
+- name: Create the account of the application
+  community.postgresql.postgresql_user:
+    name: "{{ database_name }}"
+    password: "{{ database_password }}"
+  become: true
+  become_user: postgres
+
+- name: Create the database
+  community.postgresql.postgresql_db:
+    name: "{{ database_name }}"
+    owner: "{{ database_name }}"
+  become: true
+  become_user: postgres

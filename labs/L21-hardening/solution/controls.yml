@@ -1,0 +1,41 @@
+---
+- id: LNX-SSH-01
+  title: SSH refuses passwords
+  command: sshd -T
+  expect: "^passwordauthentication no$"
+- id: LNX-SSH-02
+  title: SSH refuses root
+  command: sshd -T
+  expect: "^permitrootlogin no$"
+- id: LNX-SSH-03
+  title: SSH accepts one group only
+  command: sshd -T
+  expect: "^allowgroups ansible$"
+- id: LNX-SSH-04
+  title: SSH does not forward X11
+  command: sshd -T
+  expect: "^x11forwarding no$"
+- id: LNX-NET-01
+  title: The firewall drops what is not allowed
+  command: nft list ruleset
+  expect: "hook input .* policy drop"
+- id: LNX-SVC-01
+  title: The service cannot gain privileges
+  command: systemctl show lab-app
+  expect: "^NoNewPrivileges=yes$"
+- id: LNX-SVC-02
+  title: The service cannot write to the system
+  command: systemctl show lab-app
+  expect: "^ProtectSystem=strict$"
+- id: LNX-SVC-03
+  title: The service has no capability
+  # Without -p, systemctl hides the empty properties.
+  command: systemctl show lab-app -p CapabilityBoundingSet
+  expect: "^CapabilityBoundingSet=$"
+- id: LNX-SVC-04
+  title: The service does not run as root
+  command: systemctl show lab-app
+  expect: "^DynamicUser=yes$"
+- id: LNX-KRN-01
+  title: Kernel addresses are hidden
+  not_applicable: The lab runs in a container, which cannot change the kernel of the host.

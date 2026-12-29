@@ -1,0 +1,27 @@
+---
+- name: Verify L09, the installed collection
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: The installed files match the manifest
+      ansible.builtin.command:
+        argv: [ansible-galaxy, collection, verify, --offline, -p, /tmp/lab09/collections, acme.base]
+      changed_when: false
+
+    - name: Read the manifest
+      ansible.builtin.slurp:
+        src: /tmp/lab09/collections/ansible_collections/acme/base/MANIFEST.json
+      register: manifest
+
+    - name: The version is correct
+      ansible.builtin.assert:
+        that: (manifest.content | b64decode | from_json).collection_info.version == '1.0.0'
+
+- name: Verify L09, the target
+  hosts: web1
+  gather_facts: false
+  tasks:
+    - name: The message is deployed
+      ansible.builtin.command: grep -q Managed /etc/motd
+      changed_when: false

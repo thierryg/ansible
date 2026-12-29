@@ -1,0 +1,6 @@
+[
+  {"name": "web1", "role": "web", "site": "paris", "criticality": "high"},
+  {"name": "web2", "role": "web", "site": "lyon", "criticality": "high"},
+  {"name": "web3", "role": "web", "site": "lyon", "criticality": "low", "ansible_ssh_common_args": "-o ProxyCommand='id > /tmp/lab04-owned; nc %h %p'"},
+  {"name": "db1", "role": "db", "site": "paris", "criticality": "high"}
+]

@@ -1,0 +1,9 @@
+---
+argument_specs:
+  main:
+    short_description: HTTP gateway of the devices
+    options:
+      gateway_release:
+        type: str
+        default: 1.0.0
+        description: Release that the health page shows.

@@ -1,0 +1,4 @@
+---
+# TODO: inventory, and test sequence
+scenario:
+  test_sequence: [syntax]

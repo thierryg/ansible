@@ -1,0 +1,74 @@
+# Lab platform. Use "make lab-up": it also generates and installs the keys.
+# No bind mount: files are streamed in, so the repository can be on any file system.
+name: ansible-course
+
+x-node: &node
+  restart: unless-stopped
+  cap_add: [SYS_ADMIN, NET_ADMIN, SYS_PTRACE]
+  security_opt: [seccomp=unconfined, apparmor=unconfined]
+  cgroup: private
+  tmpfs: [/run, /run/lock]
+
+x-debian: &debian
+  <<: *node
+  image: ansible-course/debian:1
+  build: {context: ., dockerfile: debian/Dockerfile}
+
+x-edge: &edge
+  image: ansible-course/edge:1
+  build: {context: ., dockerfile: edge/Dockerfile}
+  restart: unless-stopped
+  tmpfs: [/run]
+
+services:
+  control:
+    image: ansible-course/control:1
+    build:
+      context: .
+      dockerfile: control/Dockerfile
+      args:
+        UID: ${LAB_UID:-1000}
+    hostname: control
+    init: true
+    environment:
+      ANSIBLE_CONFIG: /course/labs/ansible.cfg
+    networks: [mgmt]
+
+  bastion: {<<: *debian, hostname: bastion, networks: [mgmt, isolated]}
+  web1: {<<: *debian, hostname: web1, networks: [mgmt]}
+  web2: {<<: *debian, hostname: web2, networks: [mgmt]}
+  web3: {<<: *debian, hostname: web3, networks: [mgmt]}
+  lb1: {<<: *debian, hostname: lb1, networks: [mgmt]}
+  # Reachable through the bastion only.
+  iso1: {<<: *debian, hostname: iso1, networks: [isolated]}
+  db1:
+    <<: *node
+    image: ansible-course/rhel:1
+    build: {context: ., dockerfile: rhel/Dockerfile}
+    hostname: db1
+    networks: [mgmt]
+
+  edge1: {<<: *edge, hostname: edge1, networks: [mgmt]}
+  edge2: {<<: *edge, hostname: edge2, networks: [mgmt]}
+  edge3: {<<: *edge, hostname: edge3, networks: [mgmt]}
+
+  # Development mode: in memory, unsealed, with a fixed root token. Labs only.
+  bao:
+    image: openbao/openbao:2.7.4
+    command: server -dev -dev-root-token-id=lab-root-token -dev-listen-address=0.0.0.0:8200
+    cap_add: [IPC_LOCK]
+    environment:
+      BAO_ADDR: http://127.0.0.1:8200
+    networks: [mgmt]
+
+# Fixed subnets: change them if they overlap with one of your networks.
+networks:
+  mgmt:
+    ipam:
+      config:
+        - subnet: ${LAB_MGMT_SUBNET:-10.231.17.0/27}
+  isolated:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${LAB_ISOLATED_SUBNET:-10.231.17.32/28}

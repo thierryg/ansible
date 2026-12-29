@@ -1,0 +1,12 @@
+namespace: acme
+name: base
+version: 1.0.0
+readme: README.md
+authors:
+  - Platform team
+description: Base configuration of every server.
+license:
+  - GPL-3.0-or-later
+tags: [linux]
+dependencies: {}
+repository: https://example.com/acme/base

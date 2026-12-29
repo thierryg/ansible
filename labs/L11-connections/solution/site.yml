@@ -1,0 +1,31 @@
+---
+- name: Accept certificates only
+  hosts: isolated
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Install the public key of the CA
+      ansible.builtin.copy:
+        src: /tmp/lab11/ca.pub
+        dest: /etc/ssh/user_ca.pub
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Trust the CA, and refuse permanent keys
+      ansible.builtin.copy:
+        content: |
+          TrustedUserCAKeys /etc/ssh/user_ca.pub
+          AuthorizedKeysFile none
+        dest: /etc/ssh/sshd_config.d/05-user-ca.conf
+        owner: root
+        group: root
+        mode: "0600"
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Reload SSH
+
+  handlers:
+    - name: Reload SSH
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded

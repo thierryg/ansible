@@ -1,0 +1,39 @@
+# Module order, metadata, and tracks. Read by tools/md2pdf.py.
+title: Infrastructure as Code with Ansible
+subtitle: "Internals, DevSecOps, and embedded Linux"
+talk_title: "The two-hour version: internals, security, and embedded Linux"
+baseline: "ansible-core 2.22 · ansible community package 15.x · December 2026"
+parts:
+  - title: "Part I: Foundations"
+    modules: [00-introduction, 01-iac-principles, 02-architecture, 03-toolchain]
+  - title: "Part II: Core language"
+    modules: [04-inventory, 05-playbooks, 06-variables, 07-flow-control, 08-roles, 09-collections]
+  - title: "Part III: Internals and extension"
+    modules: [10-engine, 11-connections, 12-performance, 13-modules, 14-plugins]
+  - title: "Part IV: Quality and delivery"
+    modules: [15-testing, 16-cicd, 17-execution-environments]
+  - title: "Part V: Security"
+    modules: [18-threat-model, 19-secrets, 20-supply-chain, 21-hardening]
+  - title: "Part VI: Target domains"
+    modules: [22-linux-systems, 23-embedded, 24-provisioning, 25-platforms, 26-capstone]
+appendices:
+  - a-precedence
+  - b-filters
+  - c-ansible-cfg
+  - d-commands
+  - e-troubleshooting
+  - f-migration
+  - g-security-checklist
+  - h-style-guide
+  - i-glossary
+  - j-assessment
+tracks:
+  fundamentals:
+    title: "Fundamentals track, 2 days"
+    modules: [M00, M01, M02, M03, M04, M05, M06, M07, M08, M09]
+  devsecops:
+    title: "DevSecOps track, 2 days"
+    modules: [M12, M15, M16, M17, M18, M19, M20, M21]
+  embedded:
+    title: "Embedded Linux track, 1 day"
+    modules: [M11, M13, M22, M23]

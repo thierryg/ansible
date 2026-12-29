@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 460" font-family="DejaVu Sans, sans-serif">
+  <rect width="1100" height="460" fill="#ffffff"/>
+  <g font-size="18" font-weight="bold" fill="#12283d" text-anchor="middle">
+    <text x="265" y="34">Create resources</text><text x="475" y="34">First boot</text>
+    <text x="685" y="34">Configure</text><text x="895" y="34">Operate, orchestrate</text>
+  </g>
+  <g stroke="#c3ced8" stroke-width="1.5" stroke-dasharray="5 5">
+    <line x1="370" y1="50" x2="370" y2="440"/><line x1="580" y1="50" x2="580" y2="440"/><line x1="790" y1="50" x2="790" y2="440"/>
+  </g>
+  <g font-size="17" fill="#14212e">
+    <text x="20" y="86">OpenTofu</text><text x="20" y="146">cloud-init</text><text x="20" y="206">Ansible</text>
+    <text x="20" y="266">Puppet</text><text x="20" y="326">Salt</text><text x="20" y="386">NixOS</text>
+  </g>
+  <g stroke-width="2">
+    <rect x="165" y="62" width="200" height="38" rx="6" fill="#fdf0d8" stroke="#b97a12"/>
+    <rect x="375" y="122" width="200" height="38" rx="6" fill="#fdf0d8" stroke="#b97a12"/>
+    <rect x="585" y="182" width="410" height="38" rx="6" fill="#1d4f7c" stroke="#12283d"/>
+    <rect x="270" y="182" width="310" height="38" rx="6" fill="#e4eef8" stroke="#1d4f7c" stroke-dasharray="6 4"/>
+    <rect x="585" y="242" width="200" height="38" rx="6" fill="#e3f2e9" stroke="#23704a"/>
+    <rect x="585" y="302" width="410" height="38" rx="6" fill="#e3f2e9" stroke="#23704a"/>
+    <rect x="375" y="362" width="410" height="38" rx="6" fill="#eee8f7" stroke="#6a4b9c"/>
+  </g>
+  <g font-size="14" text-anchor="middle" fill="#14212e">
+    <text x="265" y="86">API, state file</text><text x="475" y="146">runs once</text>
+    <text x="425" y="206">possible, not its strength</text><text x="790" y="206" fill="#ffffff">push over SSH, no agent, no state file</text>
+    <text x="685" y="266">agent, pull</text><text x="790" y="326">agent, event bus</text>
+    <text x="580" y="386">whole system built from one description</text>
+  </g>
+  <text x="20" y="436" font-size="14" fill="#44586b">Solid: main use. Dashed: possible use.</text>
+</svg>

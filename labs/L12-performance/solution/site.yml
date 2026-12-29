@@ -1,0 +1,33 @@
+---
+- name: Fast deployment, with the same result
+  hosts: farm
+  gather_facts: false
+  vars:
+    base: "/tmp/lab12/{{ inventory_hostname }}"
+    settings: [alpha, beta, gamma, delta]
+  tasks:
+    - name: Start the long job, and continue
+      ansible.builtin.command: sleep 1
+      async: 60
+      poll: 0
+      register: job
+      changed_when: false
+
+    - name: Write all the settings in one task
+      ansible.builtin.shell: |
+        set -eu
+        umask 022
+        mkdir -p {{ base | quote }} && cd {{ base | quote }}
+        for name in {{ settings | join(' ') }}; do
+          [ "$(cat "$name.conf" 2>/dev/null)" = "$name=on" ] || { echo "$name=on" > "$name.conf"; echo changed; }
+        done
+      register: written
+      changed_when: "'changed' in written.stdout"
+
+    - name: Wait for the long job
+      ansible.builtin.async_status:
+        jid: "{{ job.ansible_job_id }}"
+      register: status
+      until: status is finished
+      retries: 30
+      delay: 1

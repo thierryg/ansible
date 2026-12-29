@@ -1,0 +1,58 @@
+---
+- name: Update the cluster, one node at a time
+  hosts: web
+  become: true
+  gather_facts: false
+  serial: 1
+  max_fail_percentage: 0
+  vars:
+    new_kernel: 6.12.57
+    old_kernel: 6.12.48
+  tasks:
+    - name: List the nodes in the pool
+      ansible.builtin.find:
+        paths: /srv/pool
+      register: pool
+      delegate_to: lb1
+
+    - name: Quorum is safe without this node
+      ansible.builtin.assert:
+        that: pool.files | map(attribute='path') | map('basename') | difference([inventory_hostname]) | length >= 2
+
+    - name: Update this node
+      block:
+        - name: Drain
+          ansible.builtin.include_tasks: tasks/pool.yml
+          vars: {pool_state: out}
+
+        - name: Update
+          ansible.builtin.include_tasks: tasks/update-node.yml
+
+        - name: Put the node back
+          ansible.builtin.include_tasks: tasks/pool.yml
+          vars: {pool_state: in}
+      rescue:
+        - name: Reboot, the old kernel is still the default
+          ansible.builtin.reboot:
+            reboot_timeout: 60
+            boot_time_command: cut -d ' ' -f 22 /proc/1/stat
+            reboot_command: systemctl reboot
+
+        - name: The old version is healthy
+          ansible.builtin.command: /usr/local/sbin/lab-health {{ old_kernel }}
+          changed_when: false
+
+        - name: Block the bad version on this node
+          ansible.builtin.lineinfile:
+            path: /etc/lab-blocked
+            line: "{{ new_kernel }}"
+            create: true
+            mode: "0644"
+
+        - name: Put the node back, on the old version
+          ansible.builtin.include_tasks: tasks/pool.yml
+          vars: {pool_state: in}
+
+        - name: Stop the rollout
+          ansible.builtin.fail:
+            msg: "{{ inventory_hostname }} is back on {{ old_kernel }}. {{ new_kernel }} failed at '{{ ansible_failed_task.name }}'."

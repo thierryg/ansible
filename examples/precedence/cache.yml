@@ -1,0 +1,10 @@
+---
+- name: Put facts in the cache, for the next run
+  hosts: node
+  gather_facts: false
+  tasks:
+    - name: Level 11, cached facts
+      ansible.builtin.set_fact:
+        cacheable: true
+        beats_11: 11
+        beats_12: 11

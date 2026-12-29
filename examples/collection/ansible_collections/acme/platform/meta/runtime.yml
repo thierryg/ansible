@@ -1,0 +1,5 @@
+---
+requires_ansible: ">=2.20.0"
+action_groups:
+  uboot:
+    - uboot_env

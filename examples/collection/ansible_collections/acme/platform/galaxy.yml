@@ -1,0 +1,15 @@
+namespace: acme
+name: platform
+version: 1.0.0
+readme: README.md
+authors:
+  - Thierry Gayet
+description: Reference collection of the course. SSH hardening, U-Boot environment, structured events.
+license:
+  - GPL-3.0-or-later
+tags: [linux, security, embedded]
+dependencies: {}
+repository: https://example.com/acme/platform
+build_ignore:
+  - "*.tar.gz"
+  - "**/__pycache__"

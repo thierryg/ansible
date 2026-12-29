@@ -1,0 +1,5 @@
+- hosts: all
+  tasks:
+    - name: Show the connection string, to help the support team
+      ansible.builtin.debug:
+        msg: "postgresql://app:{{ db_password }}@db/app"

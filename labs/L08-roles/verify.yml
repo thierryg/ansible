@@ -1,0 +1,28 @@
+---
+- name: Verify L08
+  hosts: web1:db1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Drop old connections
+      ansible.builtin.meta: reset_connection
+
+    - name: Read the effective settings
+      ansible.builtin.command: /usr/sbin/sshd -T
+      register: effective
+      changed_when: false
+
+    - name: The effective settings are hardened
+      ansible.builtin.assert:
+        that:
+          - "'permitrootlogin no' in effective.stdout_lines"
+          - "'passwordauthentication no' in effective.stdout_lines"
+          - "'maxauthtries 4' in effective.stdout_lines"
+          - "'allowgroups ansible' in effective.stdout_lines"
+
+    - name: Compare the start of the server with its configuration
+      ansible.builtin.shell: |
+        set -eu
+        test "$(stat -c %Y /proc/$(systemctl show -p MainPID --value {{ 'sshd' if inventory_hostname == 'db1' else 'ssh' }}))" \
+          -ge "$(stat -c %Y /etc/ssh/sshd_config.d/10-hardening.conf)"
+      changed_when: false

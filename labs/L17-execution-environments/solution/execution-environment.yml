@@ -1,0 +1,22 @@
+---
+version: 3
+images:
+  base_image:
+    name: docker.io/library/fedora:43
+dependencies:
+  ansible_core:
+    package_pip: ansible-core==2.22.1
+  ansible_runner:
+    package_pip: ansible-runner==2.4.3
+  galaxy: requirements.yml
+  python: requirements.txt
+  system: bindep.txt
+build_arg_defaults:
+  # The collections come from Git: never ask Galaxy.
+  ANSIBLE_GALAXY_CLI_COLLECTION_OPTS: --offline
+additional_build_steps:
+  # The Fedora base image has no Python and no Git.
+  prepend_base:
+    - RUN dnf -y install git-core python3 python3-pip && dnf clean all
+  append_final:
+    - LABEL org.opencontainers.image.title="Course execution environment"

@@ -1,0 +1,26 @@
+---
+- name: Verify L17
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+  tasks:
+    - name: Create the build context
+      ansible.builtin.command:
+        cmd: ansible-builder create --output-filename Containerfile -c /tmp/lab17-verify
+        chdir: "{{ playbook_dir }}/{{ work }}"
+      changed_when: false
+
+    - name: Every version is pinned
+      ansible.builtin.assert:
+        that:
+          - ee.images.base_image.name is not search(':latest$')
+          - ee.images.base_image.name is search('(:[0-9][^/]*|@sha256:[0-9a-f]{64})$')
+          - ee.dependencies.ansible_core.package_pip is search('==')
+          - ee.dependencies.ansible_runner.package_pip is search('==')
+          - pinned | rejectattr('version', 'defined') | length == 0
+          - pinned | map(attribute='version') | reject('match', '^[0-9]+\.[0-9]+\.[0-9]+$') | length == 0
+      vars:
+        ee: "{{ lookup('ansible.builtin.file', work ~ '/execution-environment.yml') | from_yaml }}"
+        pinned: "{{ (lookup('ansible.builtin.file', work ~ '/requirements.yml') | from_yaml).collections }}"

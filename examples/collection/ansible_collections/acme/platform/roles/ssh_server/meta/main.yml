@@ -1,0 +1,12 @@
+---
+galaxy_info:
+  author: Thierry Gayet
+  description: Install and harden the OpenSSH server
+  license: GPL-3.0-or-later
+  min_ansible_version: "2.20"
+  platforms:
+    - name: Debian
+      versions: [bookworm]
+    - name: EL
+      versions: ["9"]
+dependencies: []

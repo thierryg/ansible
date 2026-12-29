@@ -1,0 +1,10 @@
+---
+- name: Message of the day
+  hosts: web1
+  become: true
+  tasks:
+    - name: Deploy the message
+      ansible.builtin.include_role:
+        name: acme.base.motd
+      vars:
+        motd_message: Managed by acme.base

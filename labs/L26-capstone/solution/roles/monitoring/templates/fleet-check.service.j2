@@ -1,0 +1,7 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Check the gateways
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/fleet-check

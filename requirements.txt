@@ -1,0 +1,7 @@
+# Dependencies of tools/md2pdf.py
+markdown-it-py==4.4.0
+Pygments==2.21.1
+PyYAML==6.0.5
+weasyprint==70.0
+# Tests
+pytest==9.2.0

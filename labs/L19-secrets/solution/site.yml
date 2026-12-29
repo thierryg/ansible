@@ -1,0 +1,41 @@
+---
+- name: Deploy the database settings
+  hosts: web1
+  become: true
+  gather_facts: false
+  vars:
+    bao_addr: http://bao:8200
+    bao_token: "{{ lookup('ansible.builtin.env', 'BAO_TOKEN', default='lab-root-token') | ansible.builtin.register_secret }}"
+  tasks:
+    - name: Request a database account for this deployment
+      ansible.builtin.uri:
+        url: "{{ bao_addr }}/v1/database/creds/app"
+        headers:
+          X-Vault-Token: "{{ bao_token }}"
+        return_content: true
+      register: lease
+      delegate_to: localhost
+      become: false
+      no_log: true
+    - name: Keep the account, and mask its password everywhere
+      ansible.builtin.set_fact:
+        db_user: "{{ lease.json.data.username }}"
+        db_password: "{{ lease.json.data.password | ansible.builtin.register_secret }}"
+        db_lease: "{{ lease.json.lease_id }}"
+      no_log: true
+
+    - name: Create the directory
+      ansible.builtin.file:
+        path: /etc/app
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Deploy the settings
+      ansible.builtin.template:
+        src: db.conf.j2
+        dest: /etc/app/db.conf
+        owner: root
+        group: root
+        mode: "0600"

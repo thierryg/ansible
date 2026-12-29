@@ -1,0 +1,49 @@
+---
+# Not in a "raw" command: Dropbear refuses commands that are longer than 9,000 bytes.
+- name: Stream the bundle and its signature
+  ansible.builtin.shell: >-
+    ssh -o BatchMode=yes root@{{ inventory_hostname }} 'cat > /run/bundle.{{ item }}'
+    < {{ (bundles ~ '/' ~ release ~ '.' ~ item) | quote }}
+  loop: [tar, sig]
+  delegate_to: localhost
+  changed_when: true
+- name: Verify the signature on the device
+  ansible.builtin.raw: >-
+    openssl pkeyutl -verify -pubin -inkey /data/update.pub -rawin
+    -in /run/bundle.tar -sigfile /run/bundle.sig
+  register: signature
+  changed_when: false
+- name: Write the inactive slot, then activate it for a trial
+  ansible.builtin.raw: >-
+    set -e;
+    rm -f /slots/{{ other_slot }}/*;
+    tar -C /slots/{{ other_slot }} -xf /run/bundle.tar;
+    sync;
+    fw_setenv bootcount 2; fw_setenv upgrade 1; fw_setenv active {{ other_slot }}
+  vars:
+    other_slot: "{{ device.active | acme.platform.other_slot }}"
+  changed_when: true
+- name: Read the boot identifier, then restart
+  ansible.builtin.raw: cat /run/boot-id; touch /run/reboot-request
+  register: before
+  changed_when: true
+- name: Wait until the device is healthy, on the new version or on the old one
+  ansible.builtin.command:
+    argv: [ssh, -o, BatchMode=yes, -o, ConnectTimeout=3, "root@{{ inventory_hostname }}", cat /run/boot-id /run/slot/health]
+  delegate_to: localhost
+  register: after
+  until: after.rc == 0 and after.stdout_lines[0] != before.stdout | trim and after.stdout_lines[1] == 'ok'
+  retries: 40
+  delay: 1
+  changed_when: false
+- name: Drop the connection to the old system
+  ansible.builtin.meta: reset_connection
+- name: Read the state after the restart
+  ansible.builtin.include_tasks: facts.yml
+- name: The device kept the new version
+  ansible.builtin.assert:
+    that: device.version == release
+    fail_msg: "{{ inventory_hostname }} rolled back to {{ device.version }}"
+- name: Confirm the new slot
+  ansible.builtin.raw: fw_setenv upgrade 0
+  changed_when: true

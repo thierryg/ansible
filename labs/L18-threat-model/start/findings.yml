@@ -1,0 +1,14 @@
+# File that contains each finding, relative to weak-repo/.
+files:
+  F01: null
+  F02: null
+  F03: null
+  F04: null
+  F05: null
+  F06: null
+  F07: null
+  F08: null
+  F09: null
+  F10: null
+# The three findings to fix first.
+first: []

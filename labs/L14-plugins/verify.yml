@@ -1,0 +1,42 @@
+---
+- name: Verify L14
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+    events_file: /tmp/lab14-verify.jsonl
+  tasks:
+    - name: Remove the events of an earlier run
+      ansible.builtin.file:
+        path: "{{ events_file }}"
+        state: absent
+
+    - name: Run the workload with your callback
+      ansible.builtin.command:
+        argv: [ansible-playbook, "{{ playbook_dir }}/workload.yml"]
+      environment:
+        ANSIBLE_CONFIG: "{{ playbook_dir }}/{{ work }}/ansible.cfg"
+        ACME_SIEM_PATH: "{{ events_file }}"
+      changed_when: false
+
+    - name: Read the events
+      ansible.builtin.set_fact:
+        raw: "{{ lookup('ansible.builtin.file', events_file) }}"
+
+    - name: Read the mode of the file
+      ansible.builtin.stat:
+        path: "{{ events_file }}"
+      register: file
+
+    - name: The events are complete and hold no secret, in any form
+      ansible.builtin.assert:
+        that:
+          - "'hunter2' not in raw"
+          - ('hunter2-lab14' | b64encode) not in raw
+          - file.stat.mode == '0600'
+          - events | selectattr('event', 'eq', 'task') | length == 4
+          - events | map(attribute='run_id') | unique | length == 1
+          - events | map(attribute='event') | last == 'end'
+      vars:
+        events: "{{ raw.splitlines() | map('from_json') | list }}"

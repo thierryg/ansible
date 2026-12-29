@@ -1,0 +1,5 @@
+roles:
+  - src: https://github.com/example/ansible-role-monitoring
+collections:
+  - name: community.general
+    version: 12.1.0

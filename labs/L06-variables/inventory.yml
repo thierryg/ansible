@@ -1,0 +1,14 @@
+all:
+  children:
+    alpha:
+      hosts:
+        lb1:
+          case_03: inventory host
+      vars:
+        case_02: inventory group
+        case_04: alpha
+    beta:
+      hosts:
+        lb1:
+      vars:
+        case_04: beta

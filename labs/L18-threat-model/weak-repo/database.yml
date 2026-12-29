@@ -1,0 +1,8 @@
+- hosts: all
+  become: true
+  tasks:
+    - name: Application settings
+      ansible.builtin.template:
+        src: app.conf.j2
+        dest: /etc/app.conf
+        mode: "0644"

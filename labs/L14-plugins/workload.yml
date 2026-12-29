@@ -1,0 +1,24 @@
+---
+- name: A workload that handles a secret in four ways
+  hosts: web1
+  gather_facts: false
+  vars:
+    api_token: "{{ 'hunter2-lab14' | ansible.builtin.register_secret }}"
+  tasks:
+    - name: In the output of a command
+      ansible.builtin.command: "echo token={{ api_token }}"
+      changed_when: false
+
+    - name: Encoded, so the masking does not recognize it
+      ansible.builtin.command: "echo {{ api_token | b64encode }}"
+      changed_when: false
+
+    - name: In an error message
+      ansible.builtin.fail:
+        msg: "The server refused {{ api_token }}"
+      ignore_errors: true  # noqa: ignore-errors
+
+    - name: In a task with no_log
+      ansible.builtin.command: "echo {{ api_token }}"
+      no_log: true
+      changed_when: false

@@ -1,0 +1,14 @@
+---
+- name: Read the effective settings
+  ansible.builtin.command: /usr/sbin/sshd -T
+  register: __ssh_server_effective
+  changed_when: false
+  check_mode: false
+  become: true
+
+- name: Publish the settings that matter
+  ansible.builtin.set_fact:
+    ssh_server_audit: >-
+      {{ dict(__ssh_server_effective.stdout_lines
+              | map('split', ' ', 1) | selectattr(1, 'defined')
+              | selectattr(0, 'in', ['port', 'permitrootlogin', 'passwordauthentication', 'maxauthtries', 'x11forwarding'])) }}

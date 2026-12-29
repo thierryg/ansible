@@ -1,0 +1,50 @@
+---
+- name: Audit only, change nothing
+  hosts: web1
+  become: true
+  gather_facts: false
+  vars:
+    phase: audit
+    controls: "{{ lookup('ansible.builtin.file', 'controls.yml') | from_yaml }}"
+    applicable: "{{ controls | rejectattr('not_applicable', 'defined') }}"
+  tasks:
+    - name: Read the effective state
+      ansible.builtin.command: "{{ item.command }}"
+      loop: "{{ applicable }}"
+      loop_control:
+        label: "{{ item.id }}"
+      register: evidence
+      changed_when: false
+      failed_when: false
+
+    - name: Create the report directory
+      ansible.builtin.file:
+        path: /tmp/lab21
+        state: directory
+        mode: "0700"
+      delegate_to: localhost
+      become: false
+
+    - name: Write the report
+      ansible.builtin.copy:
+        content: "{{ report | to_nice_json }}\n"
+        dest: "/tmp/lab21/{{ phase }}.json"
+        mode: "0600"
+      delegate_to: localhost
+      become: false
+      vars:
+        report:
+          host: "{{ inventory_hostname }}"
+          phase: "{{ phase }}"
+          date: "{{ now(utc=true).isoformat() }}"
+          results: "{{ results }}"
+        results: >-
+          {%- set out = [] -%}
+          {%- for r in evidence.results -%}
+          {%- set ok = r.stdout is search(r.item.expect, multiline=true) -%}
+          {%- set _ = out.append({'id': r.item.id, 'title': r.item.title, 'status': 'pass' if ok else 'fail'}) -%}
+          {%- endfor -%}
+          {%- for c in controls | selectattr('not_applicable', 'defined') -%}
+          {%- set _ = out.append({'id': c.id, 'title': c.title, 'status': 'not applicable', 'reason': c.not_applicable}) -%}
+          {%- endfor -%}
+          {{ out }}

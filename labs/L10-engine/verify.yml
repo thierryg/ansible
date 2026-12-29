@@ -1,0 +1,24 @@
+---
+- name: Verify L10
+  hosts: web1
+  gather_facts: false
+  tasks:
+    - name: Read the result of the modified payload
+      ansible.builtin.slurp:
+        src: /tmp/lab10-result.json
+      register: result
+
+    - name: The modified code ran
+      ansible.builtin.assert:
+        that: (result.content | b64decode | from_json).ping == 'payload modified'
+
+    - name: Search for payloads left behind
+      ansible.builtin.find:
+        paths: ~/.ansible/tmp
+        patterns: AnsiballZ_ping.py
+        recurse: true
+      register: left
+
+    - name: No payload is left on the host
+      ansible.builtin.assert:
+        that: left.matched == 0

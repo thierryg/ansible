@@ -1,0 +1,13 @@
+---
+plugin: ansible.builtin.constructed
+strict: true
+compose:
+  health_url: "'http://' ~ inventory_hostname ~ '/health'"
+groups:
+  canary: "'web' in group_names and inventory_hostname is match('.*1$')"
+  needs_reboot_window: criticality | default('low') == 'high'
+keyed_groups:
+  - key: site
+    prefix: site
+  - key: criticality
+    prefix: crit

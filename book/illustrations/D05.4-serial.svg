@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" font-family="DejaVu Sans, sans-serif">
+<rect width="1100" height="470" fill="#fff"/>
+<text x="20" y="82" font-size="16" fill="#14212e">host 01</text><line x1="110" y1="92" x2="1080" y2="92" stroke="#e2e8ee"/>
+<text x="20" y="118" font-size="16" fill="#14212e">host 02</text><line x1="110" y1="128" x2="1080" y2="128" stroke="#e2e8ee"/>
+<text x="20" y="154" font-size="16" fill="#14212e">host 03</text><line x1="110" y1="164" x2="1080" y2="164" stroke="#e2e8ee"/>
+<text x="20" y="190" font-size="16" fill="#14212e">host 04</text><line x1="110" y1="200" x2="1080" y2="200" stroke="#e2e8ee"/>
+<text x="20" y="226" font-size="16" fill="#14212e">host 05</text><line x1="110" y1="236" x2="1080" y2="236" stroke="#e2e8ee"/>
+<text x="20" y="262" font-size="16" fill="#14212e">host 06</text><line x1="110" y1="272" x2="1080" y2="272" stroke="#e2e8ee"/>
+<text x="20" y="298" font-size="16" fill="#14212e">host 07</text><line x1="110" y1="308" x2="1080" y2="308" stroke="#e2e8ee"/>
+<text x="20" y="334" font-size="16" fill="#14212e">host 08</text><line x1="110" y1="344" x2="1080" y2="344" stroke="#e2e8ee"/>
+<text x="20" y="370" font-size="16" fill="#14212e">host 09</text><line x1="110" y1="380" x2="1080" y2="380" stroke="#e2e8ee"/>
+<text x="20" y="406" font-size="16" fill="#14212e">host 10</text><line x1="110" y1="416" x2="1080" y2="416" stroke="#e2e8ee"/>
+<rect x="180" y="62" width="150" height="26" rx="4" fill="#fdf0d8" stroke="#b97a12" stroke-width="1.5"/><text x="255" y="80" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="336" y="62" width="78" height="26" rx="4" fill="#fff" stroke="#b97a12" stroke-width="1.5"/><text x="375" y="80" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="460" y="98" width="150" height="26" rx="4" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.5"/><text x="535" y="116" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="616" y="98" width="78" height="26" rx="4" fill="#fff" stroke="#1d4f7c" stroke-width="1.5"/><text x="655" y="116" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="460" y="134" width="150" height="26" rx="4" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.5"/><text x="535" y="152" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="616" y="134" width="78" height="26" rx="4" fill="#fff" stroke="#1d4f7c" stroke-width="1.5"/><text x="655" y="152" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="460" y="170" width="150" height="26" rx="4" fill="#e4eef8" stroke="#1d4f7c" stroke-width="1.5"/><text x="535" y="188" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="616" y="170" width="78" height="26" rx="4" fill="#fff" stroke="#1d4f7c" stroke-width="1.5"/><text x="655" y="188" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="740" y="206" width="150" height="26" rx="4" fill="#e3f2e9" stroke="#23704a" stroke-width="1.5"/><text x="815" y="224" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="896" y="206" width="78" height="26" rx="4" fill="#fff" stroke="#23704a" stroke-width="1.5"/><text x="935" y="224" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="740" y="242" width="150" height="26" rx="4" fill="#e3f2e9" stroke="#23704a" stroke-width="1.5"/><text x="815" y="260" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="896" y="242" width="78" height="26" rx="4" fill="#fff" stroke="#23704a" stroke-width="1.5"/><text x="935" y="260" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="740" y="278" width="150" height="26" rx="4" fill="#e3f2e9" stroke="#23704a" stroke-width="1.5"/><text x="815" y="296" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="896" y="278" width="78" height="26" rx="4" fill="#fff" stroke="#23704a" stroke-width="1.5"/><text x="935" y="296" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="740" y="314" width="150" height="26" rx="4" fill="#e3f2e9" stroke="#23704a" stroke-width="1.5"/><text x="815" y="332" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="896" y="314" width="78" height="26" rx="4" fill="#fff" stroke="#23704a" stroke-width="1.5"/><text x="935" y="332" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="740" y="350" width="150" height="26" rx="4" fill="#e3f2e9" stroke="#23704a" stroke-width="1.5"/><text x="815" y="368" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="896" y="350" width="78" height="26" rx="4" fill="#fff" stroke="#23704a" stroke-width="1.5"/><text x="935" y="368" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<rect x="740" y="386" width="150" height="26" rx="4" fill="#e3f2e9" stroke="#23704a" stroke-width="1.5"/><text x="815" y="404" font-size="13" text-anchor="middle" fill="#14212e">tasks</text>
+<rect x="896" y="386" width="78" height="26" rx="4" fill="#fff" stroke="#23704a" stroke-width="1.5"/><text x="935" y="404" font-size="13" text-anchor="middle" fill="#14212e">check</text>
+<text x="297" y="36" font-size="17" font-weight="bold" text-anchor="middle" fill="#12283d">Batch 1: canary</text>
+<text x="577" y="36" font-size="17" font-weight="bold" text-anchor="middle" fill="#12283d">Batch 2</text>
+<text x="857" y="36" font-size="17" font-weight="bold" text-anchor="middle" fill="#12283d">Batch 3</text>
+<line x1="437" y1="48" x2="437" y2="424" stroke="#a3261f" stroke-width="2" stroke-dasharray="6 5"/>
+<line x1="717" y1="48" x2="717" y2="424" stroke="#a3261f" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="437" y="450" font-size="14" text-anchor="middle" fill="#a3261f">stop here if the check fails</text><text x="1080" y="450" font-size="14" text-anchor="end" fill="#44586b">time</text></svg>

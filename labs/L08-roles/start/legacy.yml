@@ -1,0 +1,67 @@
+---
+- hosts: web1
+  become: yes
+  tasks:
+    - shell: apt-get install -y openssh-server
+    - copy: src=/etc/ssh/sshd_config dest=/etc/ssh/sshd_config.bak remote_src=yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'PermitRootLogin'
+        line: 'PermitRootLogin no'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'KbdInteractiveAuthentication'
+        line: 'KbdInteractiveAuthentication no'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'MaxAuthTries'
+        line: 'MaxAuthTries 3'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'X11Forwarding'
+        line: 'X11Forwarding no'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'AllowAgentForwarding'
+        line: 'AllowAgentForwarding no'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'LoginGraceTime'
+        line: 'LoginGraceTime 30'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'ClientAliveInterval'
+        line: 'ClientAliveInterval 300'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'ClientAliveCountMax'
+        line: 'ClientAliveCountMax 2'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'PermitEmptyPasswords'
+        line: 'PermitEmptyPasswords no'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'LogLevel'
+        line: 'LogLevel VERBOSE'
+      ignore_errors: yes
+    - lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: 'Banner'
+        line: 'Banner none'
+      ignore_errors: yes
+    - service: name=ssh state=restarted

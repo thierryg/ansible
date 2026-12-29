@@ -1,0 +1,33 @@
+---
+- name: Verify L11
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    work: start
+    ping: [ansible, -i, "{{ playbook_dir }}/{{ work }}/inventory.yml", iso1, -m, ansible.builtin.ping]
+  environment:
+    # Do not reuse a connection that another key opened.
+    ANSIBLE_SSH_ARGS: -o ControlMaster=no -o ControlPath=none -o IdentitiesOnly=yes
+  tasks:
+    - name: The certificate opens a session
+      ansible.builtin.command:
+        argv: "{{ ping + ['--private-key', '/tmp/lab11/id'] }}"
+      changed_when: false
+
+    - name: Try the permanent key
+      ansible.builtin.command:
+        argv: "{{ ping + ['--private-key', '/lab/ssh/id_ed25519'] }}"
+      register: permanent
+      changed_when: false
+      failed_when: permanent.rc != 4 or 'Permission denied' not in permanent.stdout ~ permanent.stderr
+
+    - name: Read the certificate
+      ansible.builtin.command: ssh-keygen -L -f /tmp/lab11/id-cert.pub
+      register: cert
+      changed_when: false
+
+    - name: The certificate has an end date
+      ansible.builtin.assert:
+        that:
+          - "'forever' not in cert.stdout"

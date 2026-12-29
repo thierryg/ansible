@@ -1,0 +1,14 @@
+#!/bin/sh
+# {{ ansible_managed }}
+set -eu
+separator=
+{
+  printf '{'
+  for host in {{ monitoring_targets | join(' ') }}; do
+    if curl -fsS -m 3 "http://$host/health" >/dev/null 2>&1; then state=up; else state=down; fi
+    printf '%s"%s":"%s"' "$separator" "$host" "$state"
+    separator=,
+  done
+  printf '}\n'
+} > /var/lib/fleet/status.json.new
+mv /var/lib/fleet/status.json.new /var/lib/fleet/status.json

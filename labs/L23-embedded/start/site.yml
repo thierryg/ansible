@@ -1,0 +1,11 @@
+---
+- name: Update the devices
+  hosts: edge
+  gather_facts: false
+  vars:
+    release: 2.0.0
+  tasks:
+    - name: Read the version
+      ansible.builtin.raw: cat /run/slot/version
+      changed_when: false
+    # TODO

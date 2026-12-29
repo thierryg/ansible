@@ -1,0 +1,53 @@
+---
+- name: Harden the server
+  hosts: web1
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Harden SSH
+      ansible.builtin.include_role:
+        name: acme.platform.ssh_server
+      vars:
+        ssh_server_allow_groups: [ansible]
+      tags: [LNX-SSH-01, LNX-SSH-02, LNX-SSH-03, LNX-SSH-04]
+
+    # The lab omits the commit-confirm step of L07. Keep it on real servers.
+    - name: Deploy the firewall
+      ansible.builtin.copy:
+        src: lab.nft
+        dest: /etc/nftables.conf
+        owner: root
+        group: root
+        mode: "0600"
+        validate: nft -c -f %s
+      notify: Load the firewall
+      tags: [LNX-NET-01]
+
+    - name: Create the drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/lab-app.service.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      tags: [LNX-SVC-01, LNX-SVC-02, LNX-SVC-03, LNX-SVC-04]
+
+    - name: Isolate the service
+      ansible.builtin.copy:
+        src: hardening.conf
+        dest: /etc/systemd/system/lab-app.service.d/hardening.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart the service
+      tags: [LNX-SVC-01, LNX-SVC-02, LNX-SVC-03, LNX-SVC-04]
+
+  handlers:
+    - name: Load the firewall
+      ansible.builtin.command: nft -f /etc/nftables.conf
+      changed_when: true
+    - name: Restart the service
+      ansible.builtin.systemd_service:
+        name: lab-app
+        state: restarted
+        daemon_reload: true

@@ -1,0 +1,38 @@
+---
+- name: Verify L21, the reports
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: The audit found faults before, and none after
+      ansible.builtin.assert:
+        that:
+          - before | length >= 8
+          - before | map(attribute='id') | list == after | map(attribute='id') | list
+          - before | selectattr('status', 'eq', 'fail') | length >= 5
+          - after | selectattr('status', 'eq', 'fail') | length == 0
+          - after | selectattr('status', 'eq', 'not applicable') | rejectattr('reason', 'defined') | length == 0
+      vars:
+        before: "{{ (lookup('ansible.builtin.file', '/tmp/lab21/before.json') | from_json).results }}"
+        after: "{{ (lookup('ansible.builtin.file', '/tmp/lab21/after.json') | from_json).results }}"
+
+    - name: The service still answers through the firewall
+      ansible.builtin.uri:
+        url: http://web1:8080/health
+
+- name: Verify L21, the server
+  hosts: web1
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Drop old connections
+      ansible.builtin.meta: reset_connection
+
+    - name: Read the exposure of the service
+      ansible.builtin.command: systemd-analyze security --no-pager lab-app
+      register: exposure
+      changed_when: false
+
+    - name: The exposure is low
+      ansible.builtin.assert:
+        that: (exposure.stdout | regex_search('exposure level for lab-app.service. ([0-9.]+)', '\\1') | first | float) < 4
